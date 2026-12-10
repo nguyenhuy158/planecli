@@ -116,6 +116,7 @@ pub fn login(workspace: Option<String>, base_url: Option<String>, use_env_key: b
     fs::create_dir_all(parent)?;
     let mut tmp = NamedTempFile::new_in(parent)?;
     serde_json::to_writer_pretty(&mut tmp, &config)?;
+    writeln!(tmp)?;
     tmp.as_file().sync_all()?;
     if !use_env_key {
         config.entry()?.set_password(&key)?;

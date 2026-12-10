@@ -8,6 +8,7 @@ mod core;
 mod customer;
 mod customer_property;
 mod dashboard;
+mod diagnostics;
 mod file_http;
 mod group;
 mod http;
@@ -60,6 +61,8 @@ enum Resource {
 
 #[derive(Subcommand)]
 enum ConfigCommand {
+    #[command(about = "Print the error log path.")]
+    LogPath,
     #[command(about = "Print the config file path.")]
     Path,
     #[command(
@@ -101,8 +104,7 @@ enum Item {
     },
 }
 
-fn run() -> Result<()> {
-    let matches = cli::commands(Cli::command()).get_matches();
+fn run(matches: &clap::ArgMatches) -> Result<()> {
     if let Some((name, sub)) = matches.subcommand()
         && let Some(request) = cli::parse(name, sub)
     {
@@ -121,8 +123,12 @@ fn run() -> Result<()> {
         println!("{}", serde_json::to_string_pretty(&result)?);
         return Ok(());
     }
-    let command = Cli::from_arg_matches(&matches)?.resource;
+    let command = Cli::from_arg_matches(matches)?.resource;
     let result = match command {
+        Resource::Config(ConfigCommand::LogPath) => {
+            println!("{}", diagnostics::path()?.display());
+            return Ok(());
+        }
         Resource::Config(ConfigCommand::Path) => {
             println!("{}", config::path()?.display());
             return Ok(());
@@ -166,10 +172,14 @@ fn run() -> Result<()> {
 }
 
 fn main() -> std::process::ExitCode {
-    match run() {
+    let matches = cli::commands(Cli::command()).get_matches();
+    match run(&matches) {
         Ok(()) => std::process::ExitCode::SUCCESS,
         Err(error) => {
             eprintln!("{error}");
+            if diagnostics::record(&matches, error.as_ref()).is_err() {
+                eprintln!("Could not write the planecli error log.");
+            }
             std::process::ExitCode::FAILURE
         }
     }

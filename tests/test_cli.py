@@ -29,6 +29,8 @@ class Handler(BaseHTTPRequestHandler):
 
 class CliTests(unittest.TestCase):
     def setUp(self):
+        self.config_home = TemporaryDirectory()
+        self.addCleanup(self.config_home.cleanup)
         self.server = HTTPServer(("127.0.0.1", 0), Handler)
         self.server.calls = []
         self.server.code = 200
@@ -39,7 +41,7 @@ class CliTests(unittest.TestCase):
         self.addCleanup(self.server.shutdown)
 
     def cli(self, *args):
-        env = dict(os.environ, PLANE_API_KEY="test", PLANE_WORKSPACE_SLUG="demo", PLANE_BASE_URL=f"http://127.0.0.1:{self.server.server_port}")
+        env = dict(os.environ, XDG_CONFIG_HOME=self.config_home.name, PLANE_API_KEY="test", PLANE_WORKSPACE_SLUG="demo", PLANE_BASE_URL=f"http://127.0.0.1:{self.server.server_port}")
         return subprocess.run([BINARY, *args], env=env, text=True, capture_output=True)
 
     def test_commands(self):
@@ -113,6 +115,19 @@ class CliTests(unittest.TestCase):
             path.write_text("{")
             self.assertEqual(run("path").stdout.strip(), str(path))
             self.assertNotEqual(run("view").returncode, 0)
+
+    def test_error_log(self):
+        path = Path(self.cli("config", "log-path").stdout.strip())
+        self.assertEqual(path, Path(self.config_home.name, "planecli", "planecli.log"))
+        self.server.code = 404
+        for _ in range(2):
+            self.assertNotEqual(self.cli("view", "list", "--project-id", "private-project").returncode, 0)
+        entries = [json.loads(line) for line in path.read_text().splitlines()]
+        self.assertEqual(len(entries), 2)
+        for entry in entries:
+            self.assertEqual(entry["command"], "view list")
+            self.assertEqual(entry["http_status"], 404)
+        self.assertNotIn("private-project", path.read_text())
 
     def test_error(self):
         self.server.code = 403
