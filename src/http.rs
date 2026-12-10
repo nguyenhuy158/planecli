@@ -5,12 +5,13 @@ use std::{env, time::Duration};
 
 const API_KEY: &str = "PLANE_API_KEY";
 const BASE_URL: &str = "PLANE_BASE_URL";
-const WORKSPACE: &str = "PLANE_WORKSPACE_SLUG";
+pub const WORKSPACE: &str = "PLANE_WORKSPACE_SLUG";
 const CLOUD: &str = "https://api.plane.so";
 const AUTH_HEADER: &str = "X-Api-Key";
 const API_PATH: [&str; 3] = ["api", "v1", "workspaces"];
+const V2_PATH: [&str; 3] = ["api", "v2", "workspaces"];
+const ME_PATH: [&str; 4] = ["api", "v1", "users", "me"];
 const PROJECTS: &str = "projects";
-const PROJECT_LIST: &str = "projects-lite";
 const ITEMS: &str = "work-items";
 const NAME: &str = "name";
 const TIMEOUT: Duration = Duration::from_secs(30);
@@ -18,6 +19,8 @@ const TIMEOUT: Duration = Duration::from_secs(30);
 pub struct PlaneHttp {
     client: Client,
     workspace: Url,
+    workspace_v2: Url,
+    me: Url,
     key: HeaderValue,
 }
 
@@ -51,8 +54,14 @@ impl PlaneHttp {
         {
             return Err("Use a Plane base URL with no login, query, or fragment.".into());
         }
+        let mut me = workspace.clone();
+        append(&mut me, &ME_PATH)?;
+        let mut workspace_v2 = workspace.clone();
+        let slug = required(WORKSPACE)?;
+        append(&mut workspace_v2, &V2_PATH)?;
+        append(&mut workspace_v2, &[&slug])?;
         append(&mut workspace, &API_PATH)?;
-        append(&mut workspace, &[&required(WORKSPACE)?])?;
+        append(&mut workspace, &[&slug])?;
         let mut key = HeaderValue::from_str(&required(API_KEY)?)?;
         key.set_sensitive(true);
         let client = Client::builder()
@@ -62,6 +71,8 @@ impl PlaneHttp {
         Ok(Self {
             client,
             workspace,
+            workspace_v2,
+            me,
             key,
         })
     }
@@ -71,10 +82,6 @@ impl Plane for PlaneHttp {
     fn run(&self, task: Task) -> Result<Value> {
         let mut url = self.workspace.clone();
         let (method, body) = match task {
-            Task::ListProjects => {
-                append(&mut url, &[PROJECT_LIST])?;
-                (Method::GET, None)
-            }
             Task::ListItems { project } => {
                 if let Some(id) = project {
                     append(&mut url, &[PROJECTS, &id])?;
@@ -99,6 +106,91 @@ impl Plane for PlaneHttp {
                 (Method::PATCH, Some(fields))
             }
         };
+        self.send(method, url, body)
+    }
+}
+
+impl crate::resource::PlaneApi for PlaneHttp {
+    fn source(&self, url: &str, limit: u64) -> Result<(Vec<u8>, String, String)> {
+        crate::file_http::source(url, limit)
+    }
+    fn upload(
+        &self,
+        url: &str,
+        fields: &Value,
+        name: &str,
+        mime: &str,
+        bytes: Vec<u8>,
+    ) -> Result<()> {
+        crate::file_http::upload(url, fields, name, mime, bytes)
+    }
+    fn storage_url(&self, path: &[&str]) -> Result<String> {
+        let mut url = self.workspace.clone();
+        append(&mut url, path)?;
+        let response = self.client.get(url).header(AUTH_HEADER, &self.key).send()?;
+        if response.status().is_redirection() {
+            return Ok(response
+                .headers()
+                .get(reqwest::header::LOCATION)
+                .ok_or("Plane returned no download URL.")?
+                .to_str()?
+                .to_owned());
+        }
+        if !response.status().is_success() {
+            return Err(format!("Plane returned HTTP {}.", response.status()).into());
+        }
+        Ok(response.json()?)
+    }
+    fn download(&self, url: &str, limit: u64) -> Result<Vec<u8>> {
+        let client = Client::builder().timeout(TIMEOUT).build()?;
+        let response = client
+            .get(url)
+            .send()
+            .map_err(|e| e.without_url())?
+            .error_for_status()
+            .map_err(|e| e.without_url())?;
+        crate::file_http::bounded(response, limit)
+    }
+    fn current_user(&self) -> Result<Value> {
+        self.send(Method::GET, self.me.clone(), None)
+    }
+    fn call(
+        &self,
+        op: crate::resource::Verb,
+        path: &[&str],
+        query: &[(String, String)],
+        data: Option<Value>,
+    ) -> Result<Value> {
+        self.call_in(&self.workspace, op, path, query, data)
+    }
+    fn call_v2(
+        &self,
+        op: crate::resource::Verb,
+        path: &[&str],
+        query: &[(String, String)],
+        data: Option<Value>,
+    ) -> Result<Value> {
+        self.call_in(&self.workspace_v2, op, path, query, data)
+    }
+}
+
+impl PlaneHttp {
+    fn call_in(
+        &self,
+        base: &Url,
+        op: crate::resource::Verb,
+        path: &[&str],
+        query: &[(String, String)],
+        data: Option<Value>,
+    ) -> Result<Value> {
+        let mut url = base.clone();
+        append(&mut url, path)?;
+        if !query.is_empty() {
+            url.query_pairs_mut().extend_pairs(query);
+        }
+        self.send(Method::from_bytes(op.as_str().as_bytes())?, url, data)
+    }
+    fn send(&self, method: Method, url: Url, body: Option<Value>) -> Result<Value> {
         let mut request = self
             .client
             .request(method, url)
@@ -108,7 +200,13 @@ impl Plane for PlaneHttp {
         }
         let response = request.send()?;
         if !response.status().is_success() {
-            return Err(format!("Plane returned HTTP {}.", response.status()).into());
+            let status = response.status();
+            return Err(crate::core::ApiError {
+                status: status.as_u16(),
+                body: response.json().unwrap_or(Value::Null),
+                message: format!("Plane returned HTTP {status}."),
+            }
+            .into());
         }
         let bytes = response.bytes()?;
         if bytes.is_empty() {

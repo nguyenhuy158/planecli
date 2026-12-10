@@ -1,7 +1,29 @@
+mod attachment;
+mod catalog;
+mod cli;
+mod collection;
+mod comment;
 mod core;
+mod customer;
+mod customer_property;
+mod dashboard;
+mod file_http;
+mod group;
 mod http;
+mod initiative;
+mod member;
+mod page;
+mod planning;
+mod project;
+mod property;
+mod relation;
+mod release;
+mod resource;
+mod saved;
+mod subscriber;
+mod workitem;
 
-use clap::{Parser, Subcommand};
+use clap::{CommandFactory, FromArgMatches, Parser, Subcommand};
 use core::{Result, Task, execute};
 
 #[derive(Parser)]
@@ -13,16 +35,8 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Resource {
-    #[command(subcommand, about = "Work with projects.")]
-    Project(Project),
     #[command(subcommand, about = "Work with tasks and issues.")]
     WorkItem(Item),
-}
-
-#[derive(Subcommand)]
-enum Project {
-    #[command(about = "List projects in this workspace.")]
-    List,
 }
 
 #[derive(Subcommand)]
@@ -58,8 +72,26 @@ enum Item {
 }
 
 fn run() -> Result<()> {
-    let task = match Cli::parse().resource {
-        Resource::Project(Project::List) => Task::ListProjects,
+    let matches = cli::commands(Cli::command()).get_matches();
+    if let Some((name, sub)) = matches.subcommand()
+        && let Some(request) = cli::parse(name, sub)
+    {
+        let cli::Request {
+            name,
+            action,
+            fields,
+        } = request;
+        let result = if name == resource::REFERENCE {
+            resource::reference(&fields)?
+        } else if name == resource::WORKSPACE && action == resource::RETRIEVE {
+            resource::workspace_info(std::env::var(http::WORKSPACE).unwrap_or_default())
+        } else {
+            resource::execute(&http::PlaneHttp::from_env()?, &name, &action, fields)?
+        };
+        println!("{}", serde_json::to_string_pretty(&result)?);
+        return Ok(());
+    }
+    let task = match Cli::from_arg_matches(&matches)?.resource {
         Resource::WorkItem(item) => match item {
             Item::List { project } => Task::ListItems { project },
             Item::Get { project, id } => Task::ReadItem { project, id },

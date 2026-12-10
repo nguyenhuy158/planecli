@@ -1,13 +1,13 @@
 # planecli
 
-Use Plane from your terminal. Commands print JSON.
+Use Plane from your terminal. This Rust CLI has 233 actions in 33 groups. Commands print JSON.
 
 ## Install
 
 Install Rust and run:
 
 ```sh
-cargo install --git https://github.com/nguyenhuy158/planecli
+cargo install --locked --git https://github.com/nguyenhuy158/planecli --tag v0.2.0
 planecli --help
 ```
 
@@ -17,10 +17,14 @@ Set `PLANE_API_KEY` to your API key and `PLANE_WORKSPACE_SLUG` to your workspace
 
 ```sh
 planecli project list
-planecli work-item list --project PROJECT_ID
-planecli work-item get --project PROJECT_ID --id ITEM_ID
-planecli work-item create --project PROJECT_ID --name "Fix the page"
-planecli work-item update --project PROJECT_ID --id ITEM_ID --fields '{"name":"Check the page"}'
+planecli workitem list --project-id PROJECT_ID --per-page 10
+planecli workitem retrieve-by-identifier --workitem-identifier DEMO-42
+planecli workitem create --project-id PROJECT_ID --name "Fix the page"
+planecli workitem update --help
 ```
 
 [Versions and open work](https://github.com/nguyenhuy158/planecli/milestones) · [Original Plane MCP server](https://github.com/makeplane/plane-mcp-server)
+
+The `work-item` commands from v0.1.0 still work. Use `workitem` for the full set.
+
+[How the code works](docs/architecture.md) · [Feature checklist](docs/features.md) · [Run the tests](docs/test.md)
