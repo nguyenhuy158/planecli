@@ -10,6 +10,7 @@ const CLOUD: &str = "https://api.plane.so";
 const AUTH_HEADER: &str = "X-Api-Key";
 const API_PATH: [&str; 3] = ["api", "v1", "workspaces"];
 const V2_PATH: [&str; 3] = ["api", "v2", "workspaces"];
+const ME_PATH: [&str; 4] = ["api", "v1", "users", "me"];
 const PROJECTS: &str = "projects";
 const ITEMS: &str = "work-items";
 const NAME: &str = "name";
@@ -19,6 +20,7 @@ pub struct PlaneHttp {
     client: Client,
     workspace: Url,
     workspace_v2: Url,
+    me: Url,
     key: HeaderValue,
 }
 
@@ -52,6 +54,8 @@ impl PlaneHttp {
         {
             return Err("Use a Plane base URL with no login, query, or fragment.".into());
         }
+        let mut me = workspace.clone();
+        append(&mut me, &ME_PATH)?;
         let mut workspace_v2 = workspace.clone();
         let slug = required(WORKSPACE)?;
         append(&mut workspace_v2, &V2_PATH)?;
@@ -68,6 +72,7 @@ impl PlaneHttp {
             client,
             workspace,
             workspace_v2,
+            me,
             key,
         })
     }
@@ -106,6 +111,9 @@ impl Plane for PlaneHttp {
 }
 
 impl crate::resource::PlaneApi for PlaneHttp {
+    fn current_user(&self) -> Result<Value> {
+        self.send(Method::GET, self.me.clone(), None)
+    }
     fn call(
         &self,
         op: crate::resource::Verb,
@@ -152,7 +160,13 @@ impl PlaneHttp {
         }
         let response = request.send()?;
         if !response.status().is_success() {
-            return Err(format!("Plane returned HTTP {}.", response.status()).into());
+            let status = response.status();
+            return Err(crate::core::ApiError {
+                status: status.as_u16(),
+                body: response.json().unwrap_or(Value::Null),
+                message: format!("Plane returned HTTP {status}."),
+            }
+            .into());
         }
         let bytes = response.bytes()?;
         if bytes.is_empty() {

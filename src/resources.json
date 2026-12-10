@@ -1215,5 +1215,354 @@
         "project_id"
       ]
     }
+  },
+  "workitem_relation": {
+    "list": {
+      "required": [
+        "project_id",
+        "workitem_id"
+      ],
+      "optional": []
+    },
+    "create": {
+      "required": [
+        "project_id",
+        "workitem_id",
+        "workitem_ids"
+      ],
+      "optional": [
+        "relation_type",
+        "relation_definition_id",
+        "relation_definition_label"
+      ]
+    },
+    "delete": {
+      "required": [
+        "project_id",
+        "workitem_id",
+        "related_workitem_id"
+      ],
+      "optional": [
+        "is_dependency"
+      ]
+    },
+    "list_definitions": {
+      "required": [],
+      "optional": [
+        "is_default",
+        "is_active"
+      ]
+    },
+    "create_definition": {
+      "required": [
+        "name"
+      ],
+      "optional": [
+        "outward",
+        "inward",
+        "is_active",
+        "color"
+      ]
+    },
+    "update_definition": {
+      "required": [
+        "definition_id"
+      ],
+      "optional": [
+        "name",
+        "outward",
+        "inward",
+        "is_active",
+        "color"
+      ]
+    },
+    "delete_definition": {
+      "required": [
+        "definition_id"
+      ],
+      "optional": []
+    }
+  },
+  "member": {
+    "me": {
+      "required": [],
+      "optional": []
+    },
+    "list_workspace": {
+      "required": [],
+      "optional": [
+        "first_name",
+        "last_name",
+        "email",
+        "display_name",
+        "role_slug",
+        "is_active",
+        "is_bot",
+        "cursor",
+        "per_page",
+        "order_by"
+      ]
+    },
+    "list_project": {
+      "required": [
+        "project_id"
+      ],
+      "optional": []
+    },
+    "list_roles": {
+      "required": [],
+      "optional": [
+        "namespace",
+        "cursor",
+        "per_page"
+      ]
+    },
+    "retrieve_role": {
+      "required": [
+        "role_id"
+      ],
+      "optional": []
+    },
+    "add_to_project": {
+      "required": [
+        "project_id",
+        "user_id"
+      ],
+      "optional": [
+        "role_slug"
+      ]
+    },
+    "change_project_role": {
+      "required": [
+        "project_id",
+        "user_id",
+        "role_slug"
+      ],
+      "optional": []
+    },
+    "remove_from_project": {
+      "required": [
+        "project_id",
+        "user_id"
+      ],
+      "optional": []
+    },
+    "change_workspace_role": {
+      "required": [
+        "user_id",
+        "role_slug"
+      ],
+      "optional": []
+    }
+  },
+  "cycle": {
+    "list": {
+      "required": [
+        "project_id"
+      ],
+      "optional": [
+        "archived",
+        "status",
+        "cursor",
+        "per_page",
+        "order_by"
+      ]
+    },
+    "retrieve": {
+      "required": [
+        "project_id",
+        "cycle_id"
+      ],
+      "optional": []
+    },
+    "create": {
+      "required": [
+        "project_id",
+        "name",
+        "owned_by"
+      ],
+      "optional": [
+        "description",
+        "start_date",
+        "end_date",
+        "timezone",
+        "external_source",
+        "external_id"
+      ]
+    },
+    "update": {
+      "required": [
+        "project_id",
+        "cycle_id"
+      ],
+      "optional": [
+        "name",
+        "description",
+        "start_date",
+        "end_date",
+        "owned_by",
+        "timezone",
+        "external_source",
+        "external_id"
+      ]
+    },
+    "delete": {
+      "required": [
+        "project_id",
+        "cycle_id"
+      ],
+      "optional": []
+    },
+    "list_workitems": {
+      "required": [
+        "project_id",
+        "cycle_id"
+      ],
+      "optional": [
+        "pql",
+        "order_by",
+        "cursor",
+        "per_page",
+        "expand",
+        "fields"
+      ]
+    },
+    "manage_workitems": {
+      "required": [
+        "project_id",
+        "cycle_id"
+      ],
+      "optional": [
+        "add_ids",
+        "remove_ids"
+      ]
+    },
+    "transfer_workitems": {
+      "required": [
+        "project_id",
+        "cycle_id",
+        "new_cycle_id"
+      ],
+      "optional": []
+    },
+    "complete": {
+      "required": [
+        "project_id",
+        "cycle_id"
+      ],
+      "optional": []
+    },
+    "archive": {
+      "required": [
+        "project_id",
+        "cycle_id"
+      ],
+      "optional": []
+    },
+    "unarchive": {
+      "required": [
+        "project_id",
+        "cycle_id"
+      ],
+      "optional": []
+    }
+  },
+  "module": {
+    "list": {
+      "required": [
+        "project_id"
+      ],
+      "optional": [
+        "archived",
+        "cursor",
+        "per_page",
+        "order_by"
+      ]
+    },
+    "retrieve": {
+      "required": [
+        "project_id",
+        "module_id"
+      ],
+      "optional": []
+    },
+    "create": {
+      "required": [
+        "project_id",
+        "name"
+      ],
+      "optional": [
+        "description",
+        "start_date",
+        "target_date",
+        "status",
+        "lead",
+        "members",
+        "external_source",
+        "external_id"
+      ]
+    },
+    "update": {
+      "required": [
+        "project_id",
+        "module_id"
+      ],
+      "optional": [
+        "name",
+        "description",
+        "start_date",
+        "target_date",
+        "status",
+        "lead",
+        "members",
+        "external_source",
+        "external_id"
+      ]
+    },
+    "delete": {
+      "required": [
+        "project_id",
+        "module_id"
+      ],
+      "optional": []
+    },
+    "list_workitems": {
+      "required": [
+        "project_id",
+        "module_id"
+      ],
+      "optional": [
+        "pql",
+        "order_by",
+        "cursor",
+        "per_page",
+        "expand",
+        "fields"
+      ]
+    },
+    "manage_workitems": {
+      "required": [
+        "project_id",
+        "module_id"
+      ],
+      "optional": [
+        "add_ids",
+        "remove_ids"
+      ]
+    },
+    "archive": {
+      "required": [
+        "project_id",
+        "module_id"
+      ],
+      "optional": []
+    },
+    "unarchive": {
+      "required": [
+        "project_id",
+        "module_id"
+      ],
+      "optional": []
+    }
   }
 }

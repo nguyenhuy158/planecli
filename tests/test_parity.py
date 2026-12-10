@@ -20,10 +20,11 @@ class Handler(BaseHTTPRequestHandler):
         size = int(self.headers.get("Content-Length", 0))
         data = json.loads(self.rfile.read(size)) if size else None
         self.server.calls.append((self.command, url.path, dict(parse_qsl(url.query)), data, self.headers.get("X-Api-Key")))
-        self.send_response(200)
+        response = self.server.response
+        status, response = response if isinstance(response, tuple) else (200, response)
+        self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.end_headers()
-        response = self.server.response
         if callable(response):
             response = response(url)
         self.wfile.write(json.dumps(response).encode())
@@ -93,6 +94,75 @@ class PortTests(unittest.TestCase):
         self.addCleanup(context.stop)
         for module in RESOURCES:
             module.register(Register())
+
+    def test_cycles_and_modules(self):
+        for name in ("cycle","module"):
+            project = dict(project_id="p")
+            target = {**project, name+"_id":"group"}
+            row = dict(name="Group",project="p",workspace="w",owned_by="u")
+            change = dict(name="Group",owned_by="u") if name=="cycle" else dict(name="Group",members="a,b",status="planned")
+            cases = [
+                ("list", {**project,"cursor":"c","per_page":3},{**PAGE,"results":[row]}),
+                ("list", {**project,"archived":True},{**PAGE,"results":[row]}),
+                ("retrieve",target,row),
+                ("create",{**project,**change},row),
+                ("update",{**target,**change},row),
+                ("delete",target,{}),
+                ("list_workitems",{**target,"fields":"name,id","pql":"priority = high"}, {**PAGE,"results":[{"id":"i1","extra":True}]}),
+                ("list_workitems",{**target,"pql":"bad"},(400,{"pql":["Unknown field"]})),
+                ("manage_workitems",{**target,"add_ids":"i1,i2","remove_ids":"i3"},{}),
+                ("archive",target,row),
+                ("unarchive",target,{}),
+            ]
+            if name=="cycle":
+                cases.extend([("complete",target,row),("transfer_workitems",{**target,"new_cycle_id":"next"},{}),
+                              ("archive",target,{**row,"end_date":"2000-01-01T10:00:00Z"})])
+            for action,args,response in cases:
+                with self.subTest(resource=name,action=action):
+                    self.check(name,action,args,response)
+
+    def test_members(self):
+        name = "member"
+        user = dict(id="u")
+        membership = dict(id="m", member_id="u", role="guest")
+        project = dict(project_id="p", user_id="u")
+        def lookup(url):
+            if "member_id" in dict(parse_qsl(url.query)):
+                return dict(data=[membership], pagination={"style":"offset"},next=None)
+            return membership
+        cases = [
+            ("me", {}, user),
+            ("list_workspace", dict(is_active=False, is_bot=True, display_name="sam"), {**PAGE,"results":[user]}),
+            ("list_project", dict(project_id="p"), [user]),
+            ("list_roles", dict(namespace="project",per_page=2), {**PAGE,"results":[dict(slug="guest")]}),
+            ("retrieve_role", dict(role_id="r"), {"slug":"guest"}),
+            ("add_to_project", project, membership),
+            ("change_project_role", {**project,"role_slug":"guest"}, lookup),
+            ("remove_from_project", project, lookup),
+            ("change_workspace_role", dict(user_id="u",role_slug="member"), user),
+        ]
+        for action,args,response in cases:
+            with self.subTest(action=action):
+                self.check(name,action,args,response)
+
+    def test_relations(self):
+        name = "workitem_relation"
+        item = dict(project_id="p", workitem_id="a")
+        row = dict(id="b", relation_type="implements")
+        def groups(url):
+            return {"blocking": [row]} if url.path.endswith("/dependencies/") else {"implements": [row]}
+        def pages(url):
+            last = "cursor" in dict(parse_qsl(url.query))
+            return {**PAGE, "results": [{"name": "last" if last else "first"}], "next_page_results": not last}
+        self.check(name, "list", item, groups)
+        for relation in (dict(relation_type="blocking"),dict(relation_definition_id="d",relation_definition_label="implements")):
+            self.check(name,"create",{**item,**relation,"workitem_ids":["b","c"]},[row])
+        for flag in (True, False):
+            self.check(name,"delete",dict(**item,related_workitem_id="b",is_dependency=flag),{})
+        self.check(name,"list_definitions",dict(is_default=False,is_active=True),pages)
+        self.check(name,"create_definition",dict(name="Links",is_active=False),{})
+        self.check(name,"update_definition",dict(definition_id="d",inward="in",outward="out",color="blue"),{})
+        self.check(name,"delete_definition",dict(definition_id="d"),{})
 
     def test_releases(self):
         release = {"release_id":"r"}

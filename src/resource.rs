@@ -73,6 +73,7 @@ impl Verb {
 }
 
 pub trait PlaneApi {
+    fn current_user(&self) -> Result<Value>;
     fn call(
         &self,
         op: Verb,
@@ -119,6 +120,15 @@ pub fn execute(
         if args.get(key).is_none_or(|value| value.trim().is_empty()) {
             return Err(format!("Enter {key}.").into());
         }
+    }
+    if crate::group::handles(name) {
+        return crate::group::run(plane, name, action, args);
+    }
+    if name == crate::member::RESOURCE {
+        return crate::member::run(plane, action, args);
+    }
+    if name == crate::relation::RESOURCE {
+        return crate::relation::run(plane, action, args);
     }
     if crate::saved::handles(name) {
         return crate::saved::run(plane, name, action, args);
@@ -311,6 +321,51 @@ pub fn paragraph(text: &str) -> String {
         .replace('\'', "&#x27;")
         .replace('\n', "<br/>");
     format!("<p>{escaped}</p>")
+}
+
+pub fn pql_error(
+    error: Box<dyn std::error::Error>,
+    tool: &str,
+    action: &str,
+    query: Option<&String>,
+) -> Result<Value> {
+    const BAD_REQUEST: u16 = 400;
+    const PQL: &str = "pql";
+    const FILTER: &str = "filter";
+    const MESSAGE: &str = "message";
+    const ERROR: &str = "error";
+    const FAILED: &str = "failed_pql";
+    const REF: &str = "pql_reference";
+    const HINT: &str = "hint";
+    let Some(api) = error.downcast_ref::<crate::core::ApiError>() else {
+        return Err(error);
+    };
+    let Some(query) = query.filter(|q| !q.is_empty()) else {
+        return Err(error);
+    };
+    if api.status != BAD_REQUEST || !api.body.is_object() {
+        return Err(error);
+    }
+    let body = &api.body;
+    let detail = if let Some(value) = body.get(PQL) {
+        value
+    } else {
+        let text = body.to_string().to_lowercase();
+        if !text.contains(PQL) && !text.contains(FILTER) {
+            return Err(error);
+        }
+        [MESSAGE, ERROR, DETAIL]
+            .iter()
+            .filter_map(|key| body.get(key))
+            .find(|v| !v.is_null() && v.as_str() != Some(""))
+            .unwrap_or(body)
+    };
+    if detail.is_null() {
+        return Err(error);
+    }
+    Ok(
+        json!({(ERROR):detail,(FAILED):query,(REF):include_str!("pql-full.txt"),(HINT):format!("The PQL above failed. Fix it using the reference and retry {tool} {action}.")}),
+    )
 }
 
 pub fn envelope(result: Value, model: &str) -> Result<Value> {
