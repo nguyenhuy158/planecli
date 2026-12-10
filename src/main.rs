@@ -23,6 +23,7 @@ mod release;
 mod resource;
 mod saved;
 mod subscriber;
+mod web;
 mod workitem;
 
 use clap::{CommandFactory, FromArgMatches, Parser, Subcommand};
@@ -39,7 +40,7 @@ struct Cli {
 enum Resource {
     #[command(subcommand, about = "Inspect your local Plane settings.")]
     Config(ConfigCommand),
-    #[command(about = "Sign in with a Plane personal access token.")]
+    #[command(about = "Sign in with an API token or a separate web session.")]
     Login {
         #[arg(long, help = "Workspace slug from your Plane URL")]
         workspace: Option<String>,
@@ -50,6 +51,8 @@ enum Resource {
             help = "Read PLANE_API_KEY from the environment and skip keyring storage"
         )]
         use_env_key: bool,
+        #[arg(long, conflicts_with_all = ["use_env_key", "workspace", "base_url"], help = "Sign in to the configured web app for saved views")]
+        web: bool,
     },
     #[command(about = "Show the user for your Plane API key.")]
     Whoami,
@@ -149,7 +152,14 @@ fn run(matches: &clap::ArgMatches) -> Result<()> {
             workspace,
             base_url,
             use_env_key,
-        } => return config::login(workspace, base_url, use_env_key),
+            web,
+        } => {
+            return if web {
+                web::login()
+            } else {
+                config::login(workspace, base_url, use_env_key)
+            };
+        }
         Resource::Whoami => member::run(
             &config::Config::load()?.client()?,
             member::ME,

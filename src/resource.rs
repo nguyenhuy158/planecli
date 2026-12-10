@@ -86,6 +86,7 @@ pub trait PlaneApi {
     ) -> Result<()>;
     fn storage_url(&self, path: &[&str]) -> Result<String>;
     fn download(&self, url: &str, limit: u64) -> Result<Vec<u8>>;
+    fn web_views(&self, path: &[&str]) -> Result<Value>;
     fn current_user(&self) -> Result<Value>;
     fn call(
         &self,

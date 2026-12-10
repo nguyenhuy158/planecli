@@ -32,4 +32,6 @@ The environment variables `PLANE_WORKSPACE_SLUG`, `PLANE_BASE_URL`, and `PLANE_A
 
 Run `planecli config log-path` to find the error log next to your config. After a command fails, run `tail "$(planecli config log-path)"` in your terminal. Each line has the time, command name, CLI version, and HTTP status when available. Arguments, tokens, and response bodies stay out of the log.
 
-Saved views use the Plane v2 API. If `planecli view list` gives a 404, check the workspace and project. Some self-hosted servers have views in the web app but do not offer this API. Run `planecli view list --web-url` and open the link in your browser. Add `--project-id PROJECT_ID` for project views.
+Saved views use the Plane v2 API. On a self-hosted server that returns 404, run `planecli login --web` once. Enter your Plane email and password in the terminal. This needs email and password sign-in on the server. The CLI checks your access and saves the web session in your system keyring. Your password is never saved. Your API token still works for other commands.
+
+Run `planecli view list` again to get a JSON list. Add `--project-id PROJECT_ID` for project views. When the session expires, run `planecli login --web` again. To open views in a browser, use `planecli view list --web-url`.
