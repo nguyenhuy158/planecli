@@ -14,7 +14,7 @@ Use Plane from your terminal. List projects, find a task, or create a work item.
 Choose [mise, Homebrew, or Cargo](https://nguyenhuy158.github.io/planecli/install.html). With Cargo, run:
 
 ```sh
-cargo install --locked --git https://github.com/nguyenhuy158/planecli --tag v0.2.0
+cargo install --locked --git https://github.com/nguyenhuy158/planecli --tag v0.3.0
 planecli --help
 ```
 

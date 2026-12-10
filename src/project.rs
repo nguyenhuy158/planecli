@@ -74,6 +74,17 @@ fn body(fields: BTreeMap<String, String>) -> Result<Value> {
     Ok(data.into())
 }
 
+pub fn check_workspace(plane: &impl PlaneApi) -> Result<Value> {
+    const PROBE_SIZE: &str = "1";
+    const OK: &str = "ok";
+    run(
+        plane,
+        LIST,
+        BTreeMap::from([(PAGE_SIZE.into(), PROBE_SIZE.into())]),
+    )?;
+    Ok(json!({(OK): true}))
+}
+
 pub fn run(
     plane: &impl PlaneApi,
     action: &str,
