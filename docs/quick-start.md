@@ -18,6 +18,8 @@ planecli workitem retrieve-by-identifier --workitem-identifier DEMO-42
 
 ## Saved settings
 
+Run `planecli config path` to print the file path. Run `planecli config view` to see the workspace and server in use, including any changes from your environment. Both commands work before login.
+
 Login checks workspace access before it saves anything. It saves the token in your system keyring and the workspace settings in `~/.config/planecli/config.json`. If you set `XDG_CONFIG_HOME`, the file is under that folder instead.
 
 ```json

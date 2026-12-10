@@ -92,6 +92,28 @@ class CliTests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertEqual(json.loads(path.read_text())["workspace"], "demo")
 
+    def test_config(self):
+        with TemporaryDirectory() as root:
+            env = {k: v for k, v in os.environ.items() if not k.startswith("PLANE_")}
+            env.update(XDG_CONFIG_HOME=root, PLANE_API_KEY="fixture-key")
+            def run(action):
+                return subprocess.run([BINARY, "config", action], env=env, capture_output=True, text=True)
+            path = Path(root, "planecli", "config.json")
+            self.assertEqual(run("path").stdout.strip(), str(path))
+            self.assertEqual(json.loads(run("view").stdout), {"workspace": "", "base_url": "https://api.plane.so"})
+            self.assertFalse(path.exists())
+            path.parent.mkdir()
+            path.write_text('{"workspace":"demo","base_url":"https://example.com","token":"private"}')
+            env["PLANE_WORKSPACE_SLUG"] = "override"
+            self.assertEqual(json.loads(run("show").stdout), {"workspace": "override", "base_url": "https://example.com"})
+            env["PLANE_BASE_URL"] = "https://private@example.com"
+            bad = run("view")
+            self.assertNotEqual(bad.returncode, 0)
+            self.assertNotIn("private", bad.stdout + bad.stderr)
+            path.write_text("{")
+            self.assertEqual(run("path").stdout.strip(), str(path))
+            self.assertNotEqual(run("view").returncode, 0)
+
     def test_error(self):
         self.server.code = 403
         result = self.cli("project", "list")

@@ -36,6 +36,8 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Resource {
+    #[command(subcommand, about = "Inspect your local Plane settings.")]
+    Config(ConfigCommand),
     #[command(about = "Sign in with a Plane personal access token.")]
     Login {
         #[arg(long, help = "Workspace slug from your Plane URL")]
@@ -54,6 +56,17 @@ enum Resource {
     Doctor,
     #[command(subcommand, about = "Work with tasks and issues.")]
     WorkItem(Item),
+}
+
+#[derive(Subcommand)]
+enum ConfigCommand {
+    #[command(about = "Print the config file path.")]
+    Path,
+    #[command(
+        visible_alias = "show",
+        about = "Show the active workspace and server."
+    )]
+    View,
 }
 
 #[derive(Subcommand)]
@@ -110,6 +123,15 @@ fn run() -> Result<()> {
     }
     let command = Cli::from_arg_matches(&matches)?.resource;
     let result = match command {
+        Resource::Config(ConfigCommand::Path) => {
+            println!("{}", config::path()?.display());
+            return Ok(());
+        }
+        Resource::Config(ConfigCommand::View) => {
+            let config = config::Config::load()?;
+            http::PlaneHttp::base_url(&config.base_url)?;
+            serde_json::to_value(config)?
+        }
         Resource::Login {
             workspace,
             base_url,
