@@ -1,9 +1,8 @@
 # Find your first task
 
-1. Install Rust with [rustup](https://rustup.rs/). Open a new terminal. Install planecli and check its version.
+1. [Install planecli with mise, Homebrew, or Cargo](install.md). Run `planecli --version` to check it.
 
-   ```sh
-   cargo install --locked --git https://github.com/nguyenhuy158/planecli --tag v0.2.0
+2.0
    planecli --version
    ```
 
