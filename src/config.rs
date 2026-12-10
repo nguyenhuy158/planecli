@@ -27,7 +27,7 @@ fn setting(name: &str) -> Option<String> {
     env::var(name).ok().filter(|s| !s.trim().is_empty())
 }
 
-fn path() -> Result<PathBuf> {
+pub fn path() -> Result<PathBuf> {
     let root = setting(XDG)
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
