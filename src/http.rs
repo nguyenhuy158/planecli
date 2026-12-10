@@ -111,6 +111,22 @@ impl Plane for PlaneHttp {
 }
 
 impl crate::resource::PlaneApi for PlaneHttp {
+    fn download(&self, url: &str, limit: u64) -> Result<Vec<u8>> {
+        use std::io::Read;
+        let client = Client::builder().timeout(TIMEOUT).build()?;
+        let response = client
+            .get(url)
+            .send()
+            .map_err(|e| e.without_url())?
+            .error_for_status()
+            .map_err(|e| e.without_url())?;
+        let mut data = Vec::new();
+        response.take(limit + 1).read_to_end(&mut data)?;
+        if data.len() as u64 > limit {
+            return Err("The file is too large.".into());
+        }
+        Ok(data)
+    }
     fn current_user(&self) -> Result<Value> {
         self.send(Method::GET, self.me.clone(), None)
     }

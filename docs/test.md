@@ -17,3 +17,5 @@ uv sync --project ../plane-mcp-test --frozen --extra dev
 ```
 
 The test runs the Python tool and the Rust command with the same input. It checks each HTTP method, path, query, body, API key, and JSON result. Both use a test key and a local server.
+
+Add `--write-checklist` to the last command to update the [feature checklist](features.md) after all tests pass.

@@ -160,29 +160,7 @@ pub fn run(plane: &impl PlaneApi, name: &str, action: &str, mut fields: Fields) 
                 result => result?,
             };
             if action == LIST_ITEMS {
-                page = envelope(page, ITEM)?;
-                let requested = fields
-                    .get(FIELDS)
-                    .map(|f| {
-                        f.split(',')
-                            .map(str::trim)
-                            .filter(|s| !s.is_empty())
-                            .collect::<Vec<_>>()
-                    })
-                    .unwrap_or_default();
-                for row in page[RESULTS]
-                    .as_array_mut()
-                    .ok_or("Plane returned a bad list.")?
-                {
-                    if row[STATE].is_object() {
-                        fill_defaults(&mut row[STATE], STATE_LITE)?;
-                    }
-                    if !requested.is_empty() {
-                        row.as_object_mut()
-                            .ok_or("Plane returned a bad item.")?
-                            .retain(|k, _| requested.contains(&k.as_str()));
-                    }
-                }
+                page = item_page(page, fields.get(FIELDS))?;
             } else {
                 fill_defaults(&mut page, PAGE)?;
                 for row in page[RESULTS]
@@ -259,4 +237,30 @@ pub fn run(plane: &impl PlaneApi, name: &str, action: &str, mut fields: Fields) 
             Ok(result)
         }
     }
+}
+
+pub fn item_page(mut page: Value, fields: Option<&String>) -> Result<Value> {
+    page = envelope(page, ITEM)?;
+    let requested = fields
+        .map(|f| {
+            f.split(',')
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .collect::<Vec<_>>()
+        })
+        .unwrap_or_default();
+    for row in page[RESULTS]
+        .as_array_mut()
+        .ok_or("Plane returned a bad list.")?
+    {
+        if row[STATE].is_object() {
+            fill_defaults(&mut row[STATE], STATE_LITE)?;
+        }
+        if !requested.is_empty() {
+            row.as_object_mut()
+                .ok_or("Plane returned a bad item.")?
+                .retain(|k, _| requested.contains(&k.as_str()));
+        }
+    }
+    Ok(page)
 }

@@ -5,7 +5,12 @@ edition = "2024"
 description = "Use Plane from your terminal."
 
 [dependencies]
+base64 = "0.22"
 chrono = { version = "0.4.42", default-features = false, features = ["clock"] }
 clap = { version = "4", features = ["derive", "string"] }
+html5gum = { version = "0.8", default-features = false }
+mime_guess = "2"
+regex = "1"
 reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls-native-roots"] }
 serde_json = "1"
+uuid = { version = "1", features = ["v4"] }

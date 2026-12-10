@@ -1,5 +1,7 @@
 import json
 import os
+import re
+import sys
 import subprocess
 import unittest
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -27,7 +29,7 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         if callable(response):
             response = response(url)
-        self.wfile.write(json.dumps(response).encode())
+        self.wfile.write(response if isinstance(response, bytes) else json.dumps(response).encode())
 
     do_GET = do_POST = do_PATCH = do_DELETE = handle_call
 
@@ -57,6 +59,8 @@ class PortTests(unittest.TestCase):
         self.server.calls.clear()
         original = tool(**args) if name == "get_pql_reference" else tool(action=action, **args)
         expected = original.model_dump(mode="json") if hasattr(original, "model_dump") else original
+        if hasattr(original, "to_image_content"):
+            expected = original.to_image_content().model_dump(exclude_none=True)
         if isinstance(expected, list):
             expected = [row.model_dump(mode="json") if hasattr(row, "model_dump") else row for row in expected]
         calls = self.server.calls.copy()
@@ -66,6 +70,11 @@ class PortTests(unittest.TestCase):
             cmd.extend(["--" + field.replace("_", "-"), json.dumps(value) if isinstance(value,(list,dict,bool)) else "null" if value is None else str(value)])
         result = subprocess.run(cmd, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
+        if name == "workitem_comment":
+            for call in calls + self.server.calls:
+                body = call[3]
+                if body and "comment_html" in body:
+                    body["comment_html"] = re.sub(r'(<mention-component id=")[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}"', r'\1UUID"', body["comment_html"])
         self.assertEqual(self.server.calls, calls)
         self.assertEqual(json.loads(result.stdout), expected)
         self.checked.add((name, action))
@@ -120,6 +129,73 @@ class PortTests(unittest.TestCase):
             for action,args,response in cases:
                 with self.subTest(resource=name,action=action):
                     self.check(name,action,args,response)
+
+    def test_workitems(self):
+        project = dict(project_id="p")
+        target = dict(**project, workitem_id="i")
+        row = {"id":"i","state":{"name":"Open"}}
+        def image_response(url):
+            if url.path.endswith("/work-items/i/"):
+                return dict(description_html='<p><image-component src="a"></image-component></p>')
+            if url.path.endswith("/assets/a/"):
+                return dict(asset_id="a",asset_name="file.png",asset_url=f"http://127.0.0.1:{self.server.server_port}/blob")
+            return b"image bytes"
+        for action,args,response in [
+            ("list",{}, {**PAGE,"results":[row]}),
+            ("list_archived",{**project,"fields":"state,id"},{**PAGE,"results":[row]}),
+            ("list",{**project,"pql":"bad"},(400,{"message":"bad filter"})),
+            ("retrieve",{**target,"expand":"assignees"},{**row,"assignees":[dict(id="one")]}),
+            ("retrieve_by_identifier",{"workitem_identifier":"ENG-X-003"},row),
+            ("search",dict(query="hello"),dict(issues=[])),
+            ("count",{**project,"group_by":"priority","pql":"priority = high"},dict(total_count=3,grouped_counts={"high":{"count":3}})),
+            ("create",{**project,"name":"Test","description_stripped":"<&","assignees":"a,b","is_draft":False},row),
+            ("update",{**target,"start_date":None,"parent":"None","point":2,"sort_order":1.5},row),
+            ("delete",target,{}),
+            ("archive",target,{}),
+            ("archive",{**target,"archive":False},{}),
+            ("manage_assignee",{**target,"add_user_id":"b,c","remove_user_id":"a"},{"assignees":["a","b"]}),
+            ("manage_label",{**target,"add_label_id":"b","remove_label_id":"a"},{"labels":[{"id":"a","name":"A"}]}),
+            ("read_description_image",{**target,"asset_id":"a"},image_response),
+        ]:
+            with self.subTest(action=action):
+                self.check("workitem",action,args,response)
+
+    def test_comments(self):
+        target = dict(project_id="p",workitem_id="i")
+        one = dict(**target,comment_id="c")
+        uid = "12345678-abcd-4abc-8abc-123456789012"
+        chip = f'<mention-component entity_identifier="{uid}" entity_name="user_mention"> </mention-component>'
+        row = dict(id="c",comment_html=f"<p>Thanks {chip}!</p>")
+        def roster(url):
+            return [dict(id=uid,is_active=True)] if url.path.endswith("/project-members/") else row
+        for action,args,response in [
+            ("list",{**target,"per_page":2},{**PAGE,"results":[row]}),
+            ("retrieve",one,row),
+            ("create",{**target,"comment_html":f'<p title="@[ {uid} ]">Đúng &amp; @[ {uid} ]!</p>',"access":"INTERNAL"},roster),
+            ("update",{**one,"comment_html":chip},roster),
+            ("delete",one,{}),
+        ]:
+            with self.subTest(action=action):
+                self.check("workitem_comment",action,args,response)
+
+    def test_item_access_checks(self):
+        uid = "12345678-abcd-4abc-8abc-123456789012"
+        cases = [
+            (["workitem","read-description-image","--asset-id","a"],
+             {"description_html":'<!-- <image-component src="a"> -->'}, ["work-items/i/"]),
+            (["workitem-comment","create","--comment-html",f"@[{uid}]"],
+             [{"id":uid,"is_active":False}], ["project-members/"]),
+            (["workitem-comment","create","--comment-html","<mention-component>"],
+             {}, []),
+        ]
+        for command,response,paths in cases:
+            with self.subTest(command=command):
+                self.server.calls.clear()
+                self.server.response = response
+                result = subprocess.run([BINARY,*command,"--project-id","p","--workitem-id","i"],text=True,capture_output=True)
+                self.assertNotEqual(result.returncode,0)
+                calls = [(method,path) for method,path,*_ in self.server.calls]
+                self.assertEqual(calls,[("GET",f"/api/v1/workspaces/demo/projects/p/{path}") for path in paths])
 
     def test_members(self):
         name = "member"
@@ -394,5 +470,35 @@ class PortTests(unittest.TestCase):
         self.check("milestone", "manage_workitems", {**target, "add_ids":"x,y", "remove_ids":'["z"]'}, {})
 
 
+def write_checklist(checked):
+    root = BINARY.parents[2]
+    source = json.loads((root / "tests/upstream-actions.json").read_text())
+    total = sum(len(actions) for actions in source.values())
+    remaining = total - len(checked)
+    lines = [
+        "# Feature checklist", "",
+        f"**{len(checked)} of {total} actions passed ({100 * len(checked) / total:.1f}%). {remaining} to go.**", "",
+        "A checked box means the Rust command passed a local test against Plane MCP. "
+        "The test checks the API calls and the result. An empty box means the action still needs a passing test.", "",
+        "This list covers the development branch. [See releases](https://github.com/nguyenhuy158/planecli/releases) for the version you can install. "
+        "[Run the tests](test.md) to update this list.", "",
+    ]
+    for group, actions in sorted(source.items(), key=lambda entry: (all((entry[0], action) in checked for action in entry[1]), entry[0])):
+        count = sum((group, action) in checked for action in actions)
+        command = group.replace("_", "-")
+        lines.extend([f"## {command} ({count}/{len(actions)})", ""])
+        for action in actions:
+            box = "x" if (group, action) in checked else " "
+            lines.append(f"- [{box}] `planecli {command} {action.replace('_', '-')}`")
+        lines.append("")
+    (root / "docs/features.md").write_text("\n".join(lines))
+
+
 if __name__ == "__main__":
-    unittest.main()
+    refresh = "--write-checklist" in sys.argv
+    if refresh:
+        sys.argv.remove("--write-checklist")
+    result = unittest.main(exit=False).result
+    if refresh and result.wasSuccessful():
+        write_checklist(PortTests.checked)
+    sys.exit(0 if result.wasSuccessful() else 1)

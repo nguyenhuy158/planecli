@@ -73,6 +73,7 @@ impl Verb {
 }
 
 pub trait PlaneApi {
+    fn download(&self, url: &str, limit: u64) -> Result<Vec<u8>>;
     fn current_user(&self) -> Result<Value>;
     fn call(
         &self,
@@ -120,6 +121,12 @@ pub fn execute(
         if args.get(key).is_none_or(|value| value.trim().is_empty()) {
             return Err(format!("Enter {key}.").into());
         }
+    }
+    if name == crate::comment::RESOURCE {
+        return crate::comment::run(plane, action, args);
+    }
+    if name == crate::workitem::RESOURCE {
+        return crate::workitem::run(plane, action, args);
     }
     if crate::group::handles(name) {
         return crate::group::run(plane, name, action, args);

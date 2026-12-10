@@ -1564,5 +1564,228 @@
       ],
       "optional": []
     }
+  },
+  "workitem": {
+    "list": {
+      "required": [],
+      "optional": [
+        "project_id",
+        "pql",
+        "order_by",
+        "per_page",
+        "cursor",
+        "expand",
+        "fields",
+        "external_id",
+        "external_source"
+      ]
+    },
+    "list_archived": {
+      "required": [
+        "project_id"
+      ],
+      "optional": [
+        "pql",
+        "order_by",
+        "per_page",
+        "cursor",
+        "expand",
+        "fields",
+        "external_id",
+        "external_source"
+      ]
+    },
+    "retrieve": {
+      "required": [
+        "project_id",
+        "workitem_id"
+      ],
+      "optional": [
+        "expand",
+        "fields",
+        "external_id",
+        "external_source",
+        "order_by"
+      ]
+    },
+    "retrieve_by_identifier": {
+      "required": [
+        "workitem_identifier"
+      ],
+      "optional": [
+        "expand",
+        "fields",
+        "external_id",
+        "external_source",
+        "order_by"
+      ]
+    },
+    "search": {
+      "required": [
+        "query"
+      ],
+      "optional": [
+        "expand",
+        "fields",
+        "external_id",
+        "external_source",
+        "order_by"
+      ]
+    },
+    "count": {
+      "required": [],
+      "optional": [
+        "project_id",
+        "pql",
+        "group_by",
+        "sub_group_by"
+      ]
+    },
+    "create": {
+      "required": [
+        "project_id",
+        "name"
+      ],
+      "optional": [
+        "assignees",
+        "labels",
+        "type_id",
+        "point",
+        "description_html",
+        "description_stripped",
+        "priority",
+        "start_date",
+        "target_date",
+        "sort_order",
+        "is_draft",
+        "parent",
+        "state",
+        "estimate_point",
+        "external_source",
+        "external_id"
+      ]
+    },
+    "update": {
+      "required": [
+        "project_id",
+        "workitem_id"
+      ],
+      "optional": [
+        "name",
+        "assignees",
+        "labels",
+        "type_id",
+        "point",
+        "description_html",
+        "description_stripped",
+        "priority",
+        "start_date",
+        "target_date",
+        "sort_order",
+        "is_draft",
+        "parent",
+        "state",
+        "estimate_point",
+        "external_source",
+        "external_id"
+      ]
+    },
+    "delete": {
+      "required": [
+        "project_id",
+        "workitem_id"
+      ],
+      "optional": []
+    },
+    "archive": {
+      "required": [
+        "project_id",
+        "workitem_id"
+      ],
+      "optional": [
+        "archive"
+      ]
+    },
+    "manage_assignee": {
+      "required": [
+        "project_id",
+        "workitem_id"
+      ],
+      "optional": [
+        "add_user_id",
+        "remove_user_id"
+      ]
+    },
+    "manage_label": {
+      "required": [
+        "project_id",
+        "workitem_id"
+      ],
+      "optional": [
+        "add_label_id",
+        "remove_label_id"
+      ]
+    },
+    "read_description_image": {
+      "required": [
+        "project_id",
+        "workitem_id",
+        "asset_id"
+      ],
+      "optional": []
+    }
+  },
+  "workitem_comment": {
+    "list": {
+      "required": [
+        "project_id",
+        "workitem_id"
+      ],
+      "optional": [
+        "cursor",
+        "per_page"
+      ]
+    },
+    "retrieve": {
+      "required": [
+        "project_id",
+        "workitem_id",
+        "comment_id"
+      ],
+      "optional": []
+    },
+    "create": {
+      "required": [
+        "project_id",
+        "workitem_id",
+        "comment_html"
+      ],
+      "optional": [
+        "access",
+        "external_source",
+        "external_id"
+      ]
+    },
+    "update": {
+      "required": [
+        "project_id",
+        "workitem_id",
+        "comment_id"
+      ],
+      "optional": [
+        "comment_html",
+        "access",
+        "external_source",
+        "external_id"
+      ]
+    },
+    "delete": {
+      "required": [
+        "project_id",
+        "workitem_id",
+        "comment_id"
+      ],
+      "optional": []
+    }
   }
 }
