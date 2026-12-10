@@ -1,0 +1,68 @@
+import json
+import os
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+import subprocess
+from threading import Thread
+import unittest
+
+
+BINARY = Path(__file__).resolve().parents[1] / "target/debug/planecli"
+PREFIX = "/api/v1/workspaces/demo/"
+
+
+class Handler(BaseHTTPRequestHandler):
+    def reply(self):
+        body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
+        self.server.calls.append((self.command, self.path, json.loads(body) if body else None, self.headers.get("X-Api-Key")))
+        self.send_response(self.server.code)
+        self.end_headers()
+        self.wfile.write(b'{"ok":true}')
+
+    do_GET = do_POST = do_PATCH = reply
+
+    def log_message(self, *args):
+        pass
+
+
+class CliTests(unittest.TestCase):
+    def setUp(self):
+        self.server = HTTPServer(("127.0.0.1", 0), Handler)
+        self.server.calls = []
+        self.server.code = 200
+        thread = Thread(target=self.server.serve_forever)
+        thread.start()
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(thread.join)
+        self.addCleanup(self.server.shutdown)
+
+    def cli(self, *args):
+        env = dict(os.environ, PLANE_API_KEY="test", PLANE_WORKSPACE_SLUG="demo", PLANE_BASE_URL=f"http://127.0.0.1:{self.server.server_port}")
+        return subprocess.run([BINARY, *args], env=env, text=True, capture_output=True)
+
+    def test_commands(self):
+        cases = [
+            (["project", "list"], "GET", "projects-lite/", None),
+            (["work-item", "list"], "GET", "work-items/", None),
+            (["work-item", "list", "--project", "p"], "GET", "projects/p/work-items/", None),
+            (["work-item", "get", "--project", "p", "--id", "i"], "GET", "projects/p/work-items/i/", None),
+            (["work-item", "create", "--project", "p", "--name", "Test"], "POST", "projects/p/work-items/", {"name":"Test"}),
+            (["work-item", "update", "--project", "p", "--id", "i", "--fields", '{"parent":null}'], "PATCH", "projects/p/work-items/i/", {"parent":None}),
+        ]
+        for args, method, path, body in cases:
+            with self.subTest(args=args):
+                result = self.cli(*args)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(json.loads(result.stdout), {"ok":True})
+                self.assertEqual(self.server.calls[-1], (method, PREFIX + path, body, "test"))
+
+    def test_error(self):
+        self.server.code = 403
+        result = self.cli("project", "list")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("403", result.stderr)
+        self.assertEqual(result.stdout, "")
+
+
+if __name__ == "__main__":
+    unittest.main()
