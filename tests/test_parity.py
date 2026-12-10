@@ -31,7 +31,7 @@ class Handler(BaseHTTPRequestHandler):
             response = response(url)
         self.wfile.write(response if isinstance(response, bytes) else json.dumps(response).encode())
 
-    do_GET = do_POST = do_PATCH = do_DELETE = handle_call
+    do_GET = do_PUT = do_POST = do_PATCH = do_DELETE = handle_call
 
     def log_message(self, *args):
         pass
@@ -159,6 +159,77 @@ class PortTests(unittest.TestCase):
         ]:
             with self.subTest(action=action):
                 self.check("workitem",action,args,response)
+
+    def test_catalog(self):
+        project = dict(project_id="p")
+        row = dict(name="Open",color="#aaaaaa")
+        for scope in ({},project):
+            fields = dict(name="Open",color="#aaaaaa",group="started")
+            if scope:
+                fields.update(sequence=0,default=False)
+            for action,args,reply in [
+                ("list",dict(cursor="c",per_page=2),{**PAGE,"results":[row]}),
+                ("retrieve",dict(state_id="s"),row),("create",fields,row),
+                ("update",dict(state_id="s",name="Closed"),row),("delete",dict(state_id="s"),{}),
+            ]:
+                with self.subTest(action=action,scope=scope):
+                    self.check("state",action,{**scope,**args},reply)
+            for action,args,reply in [
+                ("list",dict(per_page=2),[row]),("retrieve",dict(workitem_type_id="t"),row),
+                ("create",dict(name="Open",project_ids="p,q"),row),
+                ("update",dict(workitem_type_id="t",is_active=False),row),("delete",dict(workitem_type_id="t"),{}),
+            ]:
+                self.check("workitem_type",action,{**scope,**args},reply)
+        self.check("workitem_type","import_to_project",{**project,"workitem_type_ids":"t,u"},{})
+        for mode in ("existing","workspace","project"):
+            def resolve(url):
+                method = self.server.calls[-1][0]
+                if url.path.endswith("/features/"):
+                    return {"work_item_types":mode=="workspace"}
+                if method=="GET":
+                    return [{"name":" Epic ","id":"t"}] if mode=="existing" else []
+                return {"name":"Epic","id":"t"}
+            self.check("workitem_type","resolve",{**project,"name":"Epic"},resolve)
+
+    def test_initiatives(self):
+        target = dict(initiative_id="i")
+        row = dict(id="i",name="Plan",workspace="w",logo_props={})
+        for action,args,data in [
+            ("list",dict(cursor="x"),{**PAGE,"results":[row]}),("create",dict(name="Plan",state="PLANNED"),row),
+            ("retrieve",target,row),("update",{**target,"name":"Next"},row),("delete",target,{}),
+            ("list_projects",target,{**PAGE,"results":[dict(name="Project",identifier="DEMO")]}),
+            ("list_workitems",target,{**PAGE,"results":[dict(id="item")]}),
+            ("add_projects",{**target,"project_ids":"p,q"},[]),("remove_projects",{**target,"project_ids":"p"},{}),
+            ("manage_workitems",{**target,"add_ids":"x,y","remove_ids":"z"},[]),
+        ]:
+            with self.subTest(action=action):
+                self.check("initiative",action,args,lambda url: {"initiatives":True} if url.path.endswith("/features/") else data)
+
+    def test_pages(self):
+        page = {"page_id":"pg"}
+        link = {"id":"row","page":{"name":"Draft"}}
+        item = {"project_id":"p","workitem_id":"i"}
+        for scope in ({},{"project_id":"p"}):
+            for action,args,response in [
+                ("list",{"per_page":2},{**PAGE,"results":[{}]}),
+                ("retrieve",page,{}),
+                ("create",{"name":"Page","description_html":"<p>Text</p>","access":0,"is_locked":False},{}),
+                ("update",{**page,"name":"New"},{}),
+                ("archive",page,{}),
+                ("archive",{**page,"archive":False},{}),
+                ("delete",page,{})
+            ]:
+                with self.subTest(action=action,scope=scope):
+                    self.check("page",action,{**scope,**args},response)
+        self.check("page","list_workitem_pages",item,{**PAGE,"results":[link]})
+        self.check("page","attach_to_workitem",{**item,**page},link)
+        self.check("page","detach_from_workitem",{**item,"workitem_page_id":"row"},{})
+        for old in (None,"next","old"):
+            def response(url):
+                if "/collections/" in url.path:
+                    return {"id":"link"} if old else [{"id":"link"}]
+                return {"collection_id":old,"page_collection_id":"row"}
+            self.check("page","set_collection",{**page,"collection_id":"next"},response)
 
     def test_comments(self):
         target = dict(project_id="p",workitem_id="i")

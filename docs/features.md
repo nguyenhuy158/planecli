@@ -1,44 +1,10 @@
 # Feature checklist
 
-**182 of 233 actions passed (78.1%). 51 to go.**
+**214 of 233 actions passed (91.8%). 19 to go.**
 
 A checked box means the Rust command passed a local test against Plane MCP. The test checks the API calls and the result. An empty box means the action still needs a passing test.
 
 This list covers the development branch. [See releases](https://github.com/nguyenhuy158/planecli/releases) for the version you can install. [Run the tests](test.md) to update this list.
-
-## initiative (0/10)
-
-- [ ] `planecli initiative list`
-- [ ] `planecli initiative retrieve`
-- [ ] `planecli initiative create`
-- [ ] `planecli initiative update`
-- [ ] `planecli initiative delete`
-- [ ] `planecli initiative list-projects`
-- [ ] `planecli initiative add-projects`
-- [ ] `planecli initiative remove-projects`
-- [ ] `planecli initiative list-workitems`
-- [ ] `planecli initiative manage-workitems`
-
-## page (0/10)
-
-- [ ] `planecli page list`
-- [ ] `planecli page retrieve`
-- [ ] `planecli page create`
-- [ ] `planecli page update`
-- [ ] `planecli page archive`
-- [ ] `planecli page delete`
-- [ ] `planecli page set-collection`
-- [ ] `planecli page list-workitem-pages`
-- [ ] `planecli page attach-to-workitem`
-- [ ] `planecli page detach-from-workitem`
-
-## state (0/5)
-
-- [ ] `planecli state list`
-- [ ] `planecli state retrieve`
-- [ ] `planecli state create`
-- [ ] `planecli state update`
-- [ ] `planecli state delete`
 
 ## workitem-attachment (0/5)
 
@@ -64,16 +30,6 @@ This list covers the development branch. [See releases](https://github.com/nguye
 - [ ] `planecli workitem-property get-value`
 - [ ] `planecli workitem-property set-value`
 - [ ] `planecli workitem-property delete-value`
-
-## workitem-type (0/7)
-
-- [ ] `planecli workitem-type list`
-- [ ] `planecli workitem-type retrieve`
-- [ ] `planecli workitem-type resolve`
-- [ ] `planecli workitem-type create`
-- [ ] `planecli workitem-type update`
-- [ ] `planecli workitem-type delete`
-- [ ] `planecli workitem-type import-to-project`
 
 ## collection (13/13)
 
@@ -154,6 +110,19 @@ This list covers the development branch. [See releases](https://github.com/nguye
 
 - [x] `planecli get-pql-reference read`
 
+## initiative (10/10)
+
+- [x] `planecli initiative list`
+- [x] `planecli initiative retrieve`
+- [x] `planecli initiative create`
+- [x] `planecli initiative update`
+- [x] `planecli initiative delete`
+- [x] `planecli initiative list-projects`
+- [x] `planecli initiative add-projects`
+- [x] `planecli initiative remove-projects`
+- [x] `planecli initiative list-workitems`
+- [x] `planecli initiative manage-workitems`
+
 ## intake (5/5)
 
 - [x] `planecli intake list`
@@ -203,6 +172,19 @@ This list covers the development branch. [See releases](https://github.com/nguye
 - [x] `planecli module manage-workitems`
 - [x] `planecli module archive`
 - [x] `planecli module unarchive`
+
+## page (10/10)
+
+- [x] `planecli page list`
+- [x] `planecli page retrieve`
+- [x] `planecli page create`
+- [x] `planecli page update`
+- [x] `planecli page archive`
+- [x] `planecli page delete`
+- [x] `planecli page set-collection`
+- [x] `planecli page list-workitem-pages`
+- [x] `planecli page attach-to-workitem`
+- [x] `planecli page detach-from-workitem`
 
 ## project (10/10)
 
@@ -257,6 +239,14 @@ This list covers the development branch. [See releases](https://github.com/nguye
 - [x] `planecli release-tag create`
 - [x] `planecli release-tag update`
 - [x] `planecli release-tag delete`
+
+## state (5/5)
+
+- [x] `planecli state list`
+- [x] `planecli state retrieve`
+- [x] `planecli state create`
+- [x] `planecli state update`
+- [x] `planecli state delete`
 
 ## template (4/4)
 
@@ -331,6 +321,16 @@ This list covers the development branch. [See releases](https://github.com/nguye
 
 - [x] `planecli workitem-subscriber list`
 - [x] `planecli workitem-subscriber manage`
+
+## workitem-type (7/7)
+
+- [x] `planecli workitem-type list`
+- [x] `planecli workitem-type retrieve`
+- [x] `planecli workitem-type resolve`
+- [x] `planecli workitem-type create`
+- [x] `planecli workitem-type update`
+- [x] `planecli workitem-type delete`
+- [x] `planecli workitem-type import-to-project`
 
 ## workspace (3/3)
 

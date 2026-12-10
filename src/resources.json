@@ -1787,5 +1787,305 @@
       ],
       "optional": []
     }
+  },
+  "page": {
+    "list": {
+      "required": [],
+      "optional": [
+        "project_id",
+        "cursor",
+        "per_page"
+      ]
+    },
+    "retrieve": {
+      "required": [
+        "page_id"
+      ],
+      "optional": [
+        "project_id"
+      ]
+    },
+    "create": {
+      "required": [
+        "name",
+        "description_html"
+      ],
+      "optional": [
+        "project_id",
+        "parent_id",
+        "collection_id",
+        "access",
+        "color",
+        "is_locked",
+        "external_source",
+        "external_id"
+      ]
+    },
+    "update": {
+      "required": [
+        "page_id"
+      ],
+      "optional": [
+        "project_id",
+        "name",
+        "description_html"
+      ]
+    },
+    "archive": {
+      "required": [
+        "page_id"
+      ],
+      "optional": [
+        "project_id",
+        "archive"
+      ]
+    },
+    "delete": {
+      "required": [
+        "page_id"
+      ],
+      "optional": [
+        "project_id"
+      ]
+    },
+    "set_collection": {
+      "required": [
+        "page_id",
+        "collection_id"
+      ],
+      "optional": []
+    },
+    "list_workitem_pages": {
+      "required": [
+        "project_id",
+        "workitem_id"
+      ],
+      "optional": []
+    },
+    "attach_to_workitem": {
+      "required": [
+        "project_id",
+        "workitem_id",
+        "page_id"
+      ],
+      "optional": []
+    },
+    "detach_from_workitem": {
+      "required": [
+        "project_id",
+        "workitem_id",
+        "workitem_page_id"
+      ],
+      "optional": []
+    }
+  },
+  "state": {
+    "list": {
+      "required": [],
+      "optional": [
+        "project_id",
+        "cursor",
+        "per_page"
+      ]
+    },
+    "retrieve": {
+      "required": [
+        "state_id"
+      ],
+      "optional": [
+        "project_id"
+      ]
+    },
+    "create": {
+      "required": [
+        "name",
+        "color"
+      ],
+      "optional": [
+        "project_id",
+        "description",
+        "sequence",
+        "group",
+        "default",
+        "external_source",
+        "external_id"
+      ]
+    },
+    "update": {
+      "required": [
+        "state_id"
+      ],
+      "optional": [
+        "project_id",
+        "name",
+        "color",
+        "description",
+        "sequence",
+        "group",
+        "default"
+      ]
+    },
+    "delete": {
+      "required": [
+        "state_id"
+      ],
+      "optional": [
+        "project_id"
+      ]
+    }
+  },
+  "workitem_type": {
+    "list": {
+      "required": [],
+      "optional": [
+        "project_id",
+        "cursor",
+        "per_page"
+      ]
+    },
+    "retrieve": {
+      "required": [
+        "workitem_type_id"
+      ],
+      "optional": [
+        "project_id"
+      ]
+    },
+    "resolve": {
+      "required": [
+        "project_id",
+        "name"
+      ],
+      "optional": []
+    },
+    "create": {
+      "required": [
+        "name"
+      ],
+      "optional": [
+        "project_id",
+        "description",
+        "project_ids",
+        "is_active",
+        "external_source",
+        "external_id"
+      ]
+    },
+    "update": {
+      "required": [
+        "workitem_type_id"
+      ],
+      "optional": [
+        "project_id",
+        "name",
+        "description",
+        "project_ids",
+        "is_active",
+        "external_source",
+        "external_id"
+      ]
+    },
+    "delete": {
+      "required": [
+        "workitem_type_id"
+      ],
+      "optional": [
+        "project_id"
+      ]
+    },
+    "import_to_project": {
+      "required": [
+        "project_id",
+        "workitem_type_ids"
+      ],
+      "optional": []
+    }
+  },
+  "initiative": {
+    "list": {
+      "required": [],
+      "optional": [
+        "cursor",
+        "per_page"
+      ]
+    },
+    "retrieve": {
+      "required": [
+        "initiative_id"
+      ],
+      "optional": []
+    },
+    "create": {
+      "required": [
+        "name"
+      ],
+      "optional": [
+        "description_html",
+        "start_date",
+        "end_date",
+        "state",
+        "lead"
+      ]
+    },
+    "update": {
+      "required": [
+        "initiative_id"
+      ],
+      "optional": [
+        "name",
+        "description_html",
+        "start_date",
+        "end_date",
+        "state",
+        "lead"
+      ]
+    },
+    "delete": {
+      "required": [
+        "initiative_id"
+      ],
+      "optional": []
+    },
+    "list_projects": {
+      "required": [
+        "initiative_id"
+      ],
+      "optional": [
+        "cursor",
+        "per_page"
+      ]
+    },
+    "add_projects": {
+      "required": [
+        "initiative_id",
+        "project_ids"
+      ],
+      "optional": []
+    },
+    "remove_projects": {
+      "required": [
+        "initiative_id",
+        "project_ids"
+      ],
+      "optional": []
+    },
+    "list_workitems": {
+      "required": [
+        "initiative_id"
+      ],
+      "optional": [
+        "cursor",
+        "per_page"
+      ]
+    },
+    "manage_workitems": {
+      "required": [
+        "initiative_id"
+      ],
+      "optional": [
+        "add_ids",
+        "remove_ids"
+      ]
+    }
   }
 }

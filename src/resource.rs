@@ -58,6 +58,7 @@ const MANAGE_ITEMS: &str = "manage_workitems";
 pub enum Verb {
     Get,
     Post,
+    Put,
     Patch,
     Delete,
 }
@@ -65,6 +66,7 @@ impl Verb {
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::Get => "GET",
+            Self::Put => "PUT",
             Self::Post => "POST",
             Self::Patch => "PATCH",
             Self::Delete => "DELETE",
@@ -121,6 +123,15 @@ pub fn execute(
         if args.get(key).is_none_or(|value| value.trim().is_empty()) {
             return Err(format!("Enter {key}.").into());
         }
+    }
+    if name == crate::initiative::RESOURCE {
+        return crate::initiative::run(plane, action, args);
+    }
+    if crate::catalog::handles(name) {
+        return crate::catalog::run(plane, name, action, args);
+    }
+    if name == crate::page::RESOURCE {
+        return crate::page::run(plane, action, args);
     }
     if name == crate::comment::RESOURCE {
         return crate::comment::run(plane, action, args);

@@ -1,3 +1,4 @@
+mod catalog;
 mod cli;
 mod collection;
 mod comment;
@@ -7,7 +8,9 @@ mod customer_property;
 mod dashboard;
 mod group;
 mod http;
+mod initiative;
 mod member;
+mod page;
 mod planning;
 mod project;
 mod relation;
