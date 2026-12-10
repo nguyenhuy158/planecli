@@ -1,17 +1,36 @@
 use crate::resource::*;
 use clap::{Arg, ArgMatches, Command};
 use std::collections::BTreeMap;
+const WEB_URL: &str = "web-url";
+const VIEW: &str = "view";
+const LIST: &str = "list";
 const ORDER_BY: &str = "order_by";
 pub struct Request {
     pub name: String,
     pub action: String,
+    pub web_url: bool,
     pub fields: BTreeMap<String, String>,
 }
 pub fn commands(mut root: Command) -> Command {
+    const HELP: &str = include_str!("help.json");
+    let help: BTreeMap<String, BTreeMap<String, String>> =
+        serde_json::from_str(HELP).expect("invalid command help");
     for (name, actions) in RESOURCES.as_object().unwrap() {
-        let mut resource = Command::new(name.replace('_', "-")).subcommand_required(true);
+        let descriptions = &help[name];
+        let mut resource = Command::new(name.replace('_', "-"))
+            .about(descriptions["about"].clone())
+            .subcommand_required(true);
         for (action, spec) in actions.as_object().unwrap() {
-            let mut cmd = Command::new(action.replace('_', "-"));
+            let mut cmd =
+                Command::new(action.replace('_', "-")).about(descriptions[action].clone());
+            if name == VIEW && action == LIST {
+                cmd = cmd.arg(
+                    Arg::new(WEB_URL)
+                        .long(WEB_URL)
+                        .action(clap::ArgAction::SetTrue)
+                        .help("Print the Views link for your browser."),
+                );
+            }
             for group in [REQUIRED, OPTIONAL] {
                 for field in names(spec, group) {
                     cmd = cmd.arg(
@@ -45,6 +64,7 @@ pub fn parse(name: &str, matches: &ArgMatches) -> Option<Request> {
         })
         .collect();
     Some(Request {
+        web_url: name == VIEW && action == LIST && args.get_flag(WEB_URL),
         name: key,
         action,
         fields,

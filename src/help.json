@@ -1,0 +1,334 @@
+{
+  "collection": {
+    "about": "Organize pages and members in collections.",
+    "add_member": "Add a collection member.",
+    "add_pages": "Add pages to the collection.",
+    "create": "Create a new collection.",
+    "delete": "Delete a selected collection.",
+    "list": "List collections.",
+    "list_members": "List collection members.",
+    "list_pages": "List pages in the collection.",
+    "remove_member": "Remove a collection member.",
+    "remove_page": "Remove a page from the collection.",
+    "retrieve": "Read one collection.",
+    "search_pages": "Find pages by search text.",
+    "update": "Change fields on a selected collection.",
+    "update_member": "Change a collection member's role."
+  },
+  "customer": {
+    "about": "Manage customers and their work items.",
+    "create": "Create a new customer.",
+    "delete": "Delete a selected customer.",
+    "list": "List customers.",
+    "list_workitems": "List linked work items.",
+    "manage_workitems": "Add or remove linked work items.",
+    "retrieve": "Read one customer.",
+    "update": "Change fields on a selected customer."
+  },
+  "customer_property": {
+    "about": "Manage custom fields and values for customers.",
+    "create": "Create a new customer property.",
+    "delete": "Delete a selected customer property.",
+    "get_values": "Read the customer's field values.",
+    "list": "List customer properties.",
+    "retrieve": "Read one customer property.",
+    "set_values": "Set the customer's field values.",
+    "update": "Change fields on a selected customer property."
+  },
+  "customer_request": {
+    "about": "Track requests from customers.",
+    "create": "Create a new customer request.",
+    "delete": "Delete a selected customer request.",
+    "list": "List customer requests.",
+    "retrieve": "Read one customer request.",
+    "update": "Change fields on a selected customer request."
+  },
+  "cycle": {
+    "about": "Plan cycles and manage their work items.",
+    "archive": "Archive a selected cycle.",
+    "complete": "Mark the cycle as complete.",
+    "create": "Create a new cycle.",
+    "delete": "Delete a selected cycle.",
+    "list": "List cycles.",
+    "list_workitems": "List linked work items.",
+    "manage_workitems": "Add or remove linked work items.",
+    "retrieve": "Read one cycle.",
+    "transfer_workitems": "Move work items to another cycle.",
+    "unarchive": "Restore an archived cycle.",
+    "update": "Change fields on a selected cycle."
+  },
+  "dashboard": {
+    "about": "Manage dashboards, widgets and charts.",
+    "copy": "Make a copy of the dashboard.",
+    "create": "Create a new dashboard.",
+    "create_widget": "Add a dashboard widget.",
+    "delete": "Delete a selected dashboard.",
+    "delete_widget": "Remove a dashboard widget.",
+    "get_chart": "Read data for one chart.",
+    "get_charts": "Read data for multiple charts.",
+    "list": "List dashboards.",
+    "list_widget_types": "List available widget types.",
+    "list_widgets": "List widgets on the dashboard.",
+    "retrieve": "Read one dashboard.",
+    "retrieve_widget": "Read a dashboard widget.",
+    "update": "Change fields on a selected dashboard.",
+    "update_widget": "Change a dashboard widget."
+  },
+  "get_pql_reference": {
+    "about": "Look up Plane Query Language syntax.",
+    "read": "Read the PQL syntax guide."
+  },
+  "initiative": {
+    "about": "Group projects and work items under initiatives.",
+    "add_projects": "Add projects to the initiative.",
+    "create": "Create a new initiative.",
+    "delete": "Delete a selected initiative.",
+    "list": "List initiatives.",
+    "list_projects": "List projects in the initiative.",
+    "list_workitems": "List linked work items.",
+    "manage_workitems": "Add or remove linked work items.",
+    "remove_projects": "Remove projects from the initiative.",
+    "retrieve": "Read one initiative.",
+    "update": "Change fields on a selected initiative."
+  },
+  "intake": {
+    "about": "Review incoming work requests.",
+    "create": "Create a new intake request.",
+    "delete": "Delete a selected intake request.",
+    "list": "List intake requests.",
+    "retrieve": "Read one intake request.",
+    "update": "Change fields on a selected intake request."
+  },
+  "label": {
+    "about": "Organize work items with labels.",
+    "create": "Create a new label.",
+    "delete": "Delete a selected label.",
+    "list": "List labels.",
+    "retrieve": "Read one label.",
+    "update": "Change fields on a selected label."
+  },
+  "member": {
+    "about": "Find members and manage their roles.",
+    "add_to_project": "Add a member to a project.",
+    "change_project_role": "Change a member's project role.",
+    "change_workspace_role": "Change a member's workspace role.",
+    "list_project": "List project members.",
+    "list_roles": "List workspace roles.",
+    "list_workspace": "List workspace members.",
+    "me": "Show the user for your API key.",
+    "remove_from_project": "Remove a member from a project.",
+    "retrieve_role": "Read a workspace role."
+  },
+  "milestone": {
+    "about": "Track project milestones.",
+    "create": "Create a new milestone.",
+    "delete": "Delete a selected milestone.",
+    "list": "List milestones.",
+    "list_workitems": "List linked work items.",
+    "manage_workitems": "Add or remove linked work items.",
+    "retrieve": "Read one milestone.",
+    "update": "Change fields on a selected milestone."
+  },
+  "module": {
+    "about": "Group work items into project modules.",
+    "archive": "Archive a selected module.",
+    "create": "Create a new module.",
+    "delete": "Delete a selected module.",
+    "list": "List modules.",
+    "list_workitems": "List linked work items.",
+    "manage_workitems": "Add or remove linked work items.",
+    "retrieve": "Read one module.",
+    "unarchive": "Restore an archived module.",
+    "update": "Change fields on a selected module."
+  },
+  "page": {
+    "about": "Manage pages and link them to work items.",
+    "archive": "Archive a selected page.",
+    "attach_to_workitem": "Link a page to a work item.",
+    "create": "Create a new page.",
+    "delete": "Delete a selected page.",
+    "detach_from_workitem": "Unlink a page from a work item.",
+    "list": "List pages.",
+    "list_workitem_pages": "List pages linked to a work item.",
+    "retrieve": "Read one page.",
+    "set_collection": "Set the collection for a page.",
+    "update": "Change fields on a selected page."
+  },
+  "project": {
+    "about": "Manage projects and their settings.",
+    "archive": "Archive a selected project.",
+    "create": "Create a new project.",
+    "delete": "Delete a selected project.",
+    "get_features": "Show the available features.",
+    "list": "List projects.",
+    "retrieve": "Read one project.",
+    "unarchive": "Restore an archived project.",
+    "update": "Change fields on a selected project.",
+    "update_features": "Change feature settings.",
+    "worklog_summary": "Show a summary of time logged on the project."
+  },
+  "project_estimate": {
+    "about": "Set up project estimates and point values.",
+    "create": "Create a new estimate scale.",
+    "create_points": "Add points to the estimate scale.",
+    "delete": "Delete a selected estimate scale.",
+    "delete_point": "Remove an estimate point.",
+    "link": "Link an estimate scale to a project.",
+    "list_points": "List points on the estimate scale.",
+    "retrieve": "Read one estimate scale.",
+    "update": "Change fields on a selected estimate scale.",
+    "update_point": "Change an estimate point."
+  },
+  "release": {
+    "about": "Plan releases and manage their contents.",
+    "create": "Create a new release.",
+    "delete": "Delete a selected release.",
+    "get_changelog": "Read the release notes.",
+    "list": "List releases.",
+    "list_workitems": "List linked work items.",
+    "manage_workitems": "Add or remove linked work items.",
+    "retrieve": "Read one release.",
+    "update": "Change fields on a selected release.",
+    "update_changelog": "Change the release notes."
+  },
+  "release_label": {
+    "about": "Organize releases with labels.",
+    "attach": "Add the label to a release.",
+    "create": "Create a new release label.",
+    "delete": "Delete a selected release label.",
+    "detach": "Remove the label from a release.",
+    "list": "List release labels.",
+    "update": "Change fields on a selected release label."
+  },
+  "release_tag": {
+    "about": "Manage tags for releases.",
+    "create": "Create a new release tag.",
+    "delete": "Delete a selected release tag.",
+    "list": "List release tags.",
+    "retrieve": "Read one release tag.",
+    "update": "Change fields on a selected release tag."
+  },
+  "state": {
+    "about": "Manage workflow states.",
+    "create": "Create a new state.",
+    "delete": "Delete a selected state.",
+    "list": "List states.",
+    "retrieve": "Read one state.",
+    "update": "Change fields on a selected state."
+  },
+  "template": {
+    "about": "Manage reusable work item, page and project templates.",
+    "create": "Create a new template.",
+    "delete": "Delete a selected template.",
+    "list": "List templates.",
+    "update": "Change fields on a selected template."
+  },
+  "view": {
+    "about": "Manage saved views of work items.",
+    "create": "Create a new saved view.",
+    "delete": "Delete a selected saved view.",
+    "list": "List saved views.",
+    "retrieve": "Read one saved view.",
+    "update": "Change fields on a selected saved view."
+  },
+  "work_log": {
+    "about": "Track time spent on work items.",
+    "create": "Create a new time entry.",
+    "delete": "Delete a selected time entry.",
+    "list": "List time entries.",
+    "update": "Change fields on a selected time entry."
+  },
+  "workitem": {
+    "about": "Find and manage tasks and issues.",
+    "archive": "Archive a selected work item.",
+    "count": "Count matching work items.",
+    "create": "Create a new work item.",
+    "delete": "Delete a selected work item.",
+    "list": "List work items.",
+    "list_archived": "List archived work items.",
+    "manage_assignee": "Add or remove work item assignees.",
+    "manage_label": "Add or remove work item labels.",
+    "read_description_image": "Read an image from a work item description.",
+    "retrieve": "Read one work item.",
+    "retrieve_by_identifier": "Find a work item by its code, such as DEMO-42.",
+    "search": "Search for work items.",
+    "update": "Change fields on a selected work item."
+  },
+  "workitem_activity": {
+    "about": "Read the change history of work items.",
+    "list": "List activity records.",
+    "retrieve": "Read one activity record."
+  },
+  "workitem_attachment": {
+    "about": "Read, upload and remove work item files.",
+    "delete": "Delete a selected attachment.",
+    "download_url": "Get a download link for an attachment.",
+    "list": "List attachments.",
+    "read": "Read the content of an attachment.",
+    "upload_from_url": "Attach a file from a public URL."
+  },
+  "workitem_comment": {
+    "about": "Read and manage work item comments.",
+    "create": "Create a new comment.",
+    "delete": "Delete a selected comment.",
+    "list": "List comments.",
+    "retrieve": "Read one comment.",
+    "update": "Change fields on a selected comment."
+  },
+  "workitem_link": {
+    "about": "Manage links on work items.",
+    "create": "Create a new work item link.",
+    "delete": "Delete a selected work item link.",
+    "list": "List work item links.",
+    "retrieve": "Read one work item link.",
+    "update": "Change fields on a selected work item link."
+  },
+  "workitem_property": {
+    "about": "Manage work item fields, options and values.",
+    "create": "Create a new work item property.",
+    "create_option": "Add a field choice.",
+    "delete": "Delete a selected work item property.",
+    "delete_option": "Remove a field choice.",
+    "delete_value": "Clear a field value on a work item.",
+    "get_value": "Read a field value on a work item.",
+    "list": "List work item properties.",
+    "list_options": "List the choices for a field.",
+    "manage_type_properties": "Change which fields a work item type uses.",
+    "retrieve": "Read one work item property.",
+    "retrieve_option": "Read one field choice.",
+    "set_value": "Set a field value on a work item.",
+    "update": "Change fields on a selected work item property.",
+    "update_option": "Change a field choice."
+  },
+  "workitem_relation": {
+    "about": "Manage relationships between work items.",
+    "create": "Create a new work item relation.",
+    "create_definition": "Add a relation type.",
+    "delete": "Delete a selected work item relation.",
+    "delete_definition": "Remove a relation type.",
+    "list": "List work item relations.",
+    "list_definitions": "List available relation types.",
+    "update_definition": "Change a relation type."
+  },
+  "workitem_subscriber": {
+    "about": "Manage who follows a work item.",
+    "list": "List subscribers.",
+    "manage": "Add or remove subscribers."
+  },
+  "workitem_type": {
+    "about": "Manage the types available for work items.",
+    "create": "Create a new work item type.",
+    "delete": "Delete a selected work item type.",
+    "import_to_project": "Import a work item type into a project.",
+    "list": "List work item types.",
+    "resolve": "Find, import or create a work item type for a project.",
+    "retrieve": "Read one work item type.",
+    "update": "Change fields on a selected work item type."
+  },
+  "workspace": {
+    "about": "Read workspace settings and manage features.",
+    "get_features": "Show the available features.",
+    "retrieve": "Show the configured workspace.",
+    "update_features": "Change feature settings."
+  }
+}
