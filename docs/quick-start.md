@@ -27,3 +27,7 @@ Login checks workspace access before it saves anything. It saves the token in yo
 ```
 
 The environment variables `PLANE_WORKSPACE_SLUG`, `PLANE_BASE_URL`, and `PLANE_API_KEY` take priority. For CI or a machine without a keyring, set the key through your secret manager and run `planecli login --workspace demo --use-env-key`. Keep the key in the environment for later commands.
+
+## Debug a failed command
+
+Run `planecli config log-path` to find the error log next to your config. After a command fails, run `tail "$(planecli config log-path)"` in your terminal. Each line has the time, command name, CLI version, and HTTP status when available. Arguments, tokens, and response bodies stay out of the log.
