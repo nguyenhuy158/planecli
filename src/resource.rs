@@ -80,6 +80,13 @@ pub trait PlaneApi {
         query: &[(String, String)],
         data: Option<Value>,
     ) -> Result<Value>;
+    fn call_v2(
+        &self,
+        op: Verb,
+        path: &[&str],
+        query: &[(String, String)],
+        data: Option<Value>,
+    ) -> Result<Value>;
 }
 
 pub fn names<'a>(spec: &'a Value, key: &str) -> impl Iterator<Item = &'a str> {
@@ -112,6 +119,21 @@ pub fn execute(
         if args.get(key).is_none_or(|value| value.trim().is_empty()) {
             return Err(format!("Enter {key}.").into());
         }
+    }
+    if crate::saved::handles(name) {
+        return crate::saved::run(plane, name, action, args);
+    }
+    if name == crate::dashboard::RESOURCE {
+        return crate::dashboard::run(plane, action, args);
+    }
+    if name == crate::collection::RESOURCE {
+        return crate::collection::run(plane, action, args);
+    }
+    if name == crate::subscriber::RESOURCE {
+        return crate::subscriber::run(plane, action, args);
+    }
+    if crate::planning::handles(name) {
+        return crate::planning::run(plane, name, action, args);
     }
     if crate::customer::handles(name) {
         return crate::customer::run(plane, name, action, args);
@@ -236,29 +258,12 @@ pub fn execute(
         return Ok(page);
     }
     if matches!(action, LIST | LIST_ITEMS) {
-        let mut page = Map::new();
-        for field in PAGE {
-            page.insert(
-                field.into(),
-                result
-                    .get(field)
-                    .ok_or_else(|| format!("Plane did not return {field}."))?
-                    .clone(),
-            );
-        }
-        let rows = page
-            .get_mut(RESULT)
-            .and_then(Value::as_array_mut)
-            .ok_or("Plane returned a bad list.")?;
         let model = if action == LIST_ITEMS {
             MILESTONE_ITEM
         } else {
             name
         };
-        for row in rows {
-            fill_defaults(row, model)?;
-        }
-        return Ok(page.into());
+        return envelope(result, model);
     }
     let mut record = result;
     fill_defaults(&mut record, name)?;
@@ -271,6 +276,9 @@ pub fn fill_defaults(record: &mut Value, model: &str) -> Result<()> {
         .ok_or("Plane returned a bad record.")?;
     for (key, value) in MODELS[model].as_object().unwrap() {
         object.entry(key).or_insert_with(|| value.clone());
+    }
+    if model == "intake" {
+        crate::planning::fill_intake(record)?;
     }
     Ok(())
 }
@@ -303,4 +311,25 @@ pub fn paragraph(text: &str) -> String {
         .replace('\'', "&#x27;")
         .replace('\n', "<br/>");
     format!("<p>{escaped}</p>")
+}
+
+pub fn envelope(result: Value, model: &str) -> Result<Value> {
+    let mut page = Map::new();
+    for field in PAGE {
+        page.insert(
+            field.into(),
+            result
+                .get(field)
+                .ok_or_else(|| format!("Plane did not return {field}."))?
+                .clone(),
+        );
+    }
+    let rows = page
+        .get_mut(RESULT)
+        .and_then(Value::as_array_mut)
+        .ok_or("Plane returned a bad list.")?;
+    for row in rows {
+        fill_defaults(row, model)?;
+    }
+    Ok(page.into())
 }

@@ -1,11 +1,16 @@
 mod cli;
+mod collection;
 mod core;
 mod customer;
 mod customer_property;
+mod dashboard;
 mod http;
+mod planning;
 mod project;
 mod release;
 mod resource;
+mod saved;
+mod subscriber;
 
 use clap::{CommandFactory, FromArgMatches, Parser, Subcommand};
 use core::{Result, Task, execute};

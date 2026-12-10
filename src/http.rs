@@ -9,6 +9,7 @@ pub const WORKSPACE: &str = "PLANE_WORKSPACE_SLUG";
 const CLOUD: &str = "https://api.plane.so";
 const AUTH_HEADER: &str = "X-Api-Key";
 const API_PATH: [&str; 3] = ["api", "v1", "workspaces"];
+const V2_PATH: [&str; 3] = ["api", "v2", "workspaces"];
 const PROJECTS: &str = "projects";
 const ITEMS: &str = "work-items";
 const NAME: &str = "name";
@@ -17,6 +18,7 @@ const TIMEOUT: Duration = Duration::from_secs(30);
 pub struct PlaneHttp {
     client: Client,
     workspace: Url,
+    workspace_v2: Url,
     key: HeaderValue,
 }
 
@@ -50,8 +52,12 @@ impl PlaneHttp {
         {
             return Err("Use a Plane base URL with no login, query, or fragment.".into());
         }
+        let mut workspace_v2 = workspace.clone();
+        let slug = required(WORKSPACE)?;
+        append(&mut workspace_v2, &V2_PATH)?;
+        append(&mut workspace_v2, &[&slug])?;
         append(&mut workspace, &API_PATH)?;
-        append(&mut workspace, &[&required(WORKSPACE)?])?;
+        append(&mut workspace, &[&slug])?;
         let mut key = HeaderValue::from_str(&required(API_KEY)?)?;
         key.set_sensitive(true);
         let client = Client::builder()
@@ -61,6 +67,7 @@ impl PlaneHttp {
         Ok(Self {
             client,
             workspace,
+            workspace_v2,
             key,
         })
     }
@@ -106,16 +113,35 @@ impl crate::resource::PlaneApi for PlaneHttp {
         query: &[(String, String)],
         data: Option<Value>,
     ) -> Result<Value> {
-        let mut url = self.workspace.clone();
+        self.call_in(&self.workspace, op, path, query, data)
+    }
+    fn call_v2(
+        &self,
+        op: crate::resource::Verb,
+        path: &[&str],
+        query: &[(String, String)],
+        data: Option<Value>,
+    ) -> Result<Value> {
+        self.call_in(&self.workspace_v2, op, path, query, data)
+    }
+}
+
+impl PlaneHttp {
+    fn call_in(
+        &self,
+        base: &Url,
+        op: crate::resource::Verb,
+        path: &[&str],
+        query: &[(String, String)],
+        data: Option<Value>,
+    ) -> Result<Value> {
+        let mut url = base.clone();
         append(&mut url, path)?;
         if !query.is_empty() {
             url.query_pairs_mut().extend_pairs(query);
         }
         self.send(Method::from_bytes(op.as_str().as_bytes())?, url, data)
     }
-}
-
-impl PlaneHttp {
     fn send(&self, method: Method, url: Url, body: Option<Value>) -> Result<Value> {
         let mut request = self
             .client

@@ -23,7 +23,10 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.end_headers()
-        self.wfile.write(json.dumps(self.server.response).encode())
+        response = self.server.response
+        if callable(response):
+            response = response(url)
+        self.wfile.write(json.dumps(response).encode())
 
     do_GET = do_POST = do_PATCH = do_DELETE = handle_call
 
@@ -54,12 +57,12 @@ class PortTests(unittest.TestCase):
         original = tool(**args) if name == "get_pql_reference" else tool(action=action, **args)
         expected = original.model_dump(mode="json") if hasattr(original, "model_dump") else original
         if isinstance(expected, list):
-            expected = [row.model_dump(mode="json") for row in expected]
+            expected = [row.model_dump(mode="json") if hasattr(row, "model_dump") else row for row in expected]
         calls = self.server.calls.copy()
         self.server.calls.clear()
         cmd = [BINARY, name.replace("_", "-"), action.replace("_", "-")]
         for field, value in args.items():
-            cmd.extend(["--" + field.replace("_", "-"), str(value).lower() if isinstance(value,bool) else str(value)])
+            cmd.extend(["--" + field.replace("_", "-"), json.dumps(value) if isinstance(value,(list,dict,bool)) else "null" if value is None else str(value)])
         result = subprocess.run(cmd, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.server.calls, calls)
@@ -67,7 +70,7 @@ class PortTests(unittest.TestCase):
         self.checked.add((name, action))
 
     def setUp(self):
-        from plane_mcp.tools import customer_property, customer, customer_request, release, release_tag, release_label, project, label, milestone, workspace, get_pql_reference, work_log, workitem_activity, workitem_link
+        from plane_mcp.tools.registry import RESOURCES
 
         self.tools = {}
 
@@ -88,7 +91,7 @@ class PortTests(unittest.TestCase):
         context = patch.dict(os.environ, dict(PLANE_INTERNAL_BASE_URL="", PLANE_API_KEY="test", PLANE_WORKSPACE_SLUG="demo", PLANE_BASE_URL=f"http://127.0.0.1:{self.server.server_port}"))
         context.start()
         self.addCleanup(context.stop)
-        for module in (customer_property, customer, customer_request, release, release_tag, release_label, project, label, milestone, workspace, get_pql_reference, work_log, workitem_activity, workitem_link):
+        for module in RESOURCES:
             module.register(Register())
 
     def test_releases(self):
@@ -158,6 +161,96 @@ class PortTests(unittest.TestCase):
         customer = {"customer_id":"c","customer_request_id":"r"}
         self.check("customer","list_workitems",{**customer,"search":"fix"},[{"id":"i","project__identifier":"T"}])
         self.check("customer","manage_workitems",{**customer,"link_ids":"a,b","unlink_ids":"c,d"},{})
+
+    def test_planning(self):
+        project = {"project_id":"p"}
+        item = {**project,"workitem_id":"i"}
+        estimate = {**project,"estimate_id":"e"}
+        point = {**estimate,"estimate_point_id":"n"}
+        row = {"name":"Size"}
+        point_row = {"value":"S"}
+        for action,args,response in [
+            ("retrieve",project,row),("create",{**project,"name":"Size","type":"points"},row),
+            ("update",{**project,"description":"New sizes"},row),("delete",project,{}),
+            ("link",estimate,{"name":"Demo","identifier":"D"}),
+            ("list_points",estimate,[point_row]),
+            ("create_points",{**estimate,"points":'[{"value":"S","key":0}]'},[point_row]),
+            ("update_point",{**point,"key":0},point_row),("delete_point",point,{}),
+        ]:
+            self.check("project_estimate",action,args,response)
+        for action,args,response in [
+            ("list",{**project,"cursor":"next","per_page":2},{**PAGE,"results":[{}]}),
+            ("retrieve",item,{}),("delete",item,{}),
+            ("create",{**project,"name":"Fix","priority":"high"},{}),
+            ("update",{**item,"source":"web"},{}),
+            ("update",{**item,"status":0,"snoozed_till":"2027-01-01"},{}),
+            ("update",{**item,"status":2,"duplicate_to":"other"},{}),
+        ]:
+            self.check("intake",action,args,response)
+
+    def test_collections_and_subscribers(self):
+        target={"collection_id":"c"}
+        for action,args,response in [
+            ("list",{},[{}]),("retrieve",target,{}),("create",{"name":"Notes","access":"private"},{}),
+            ("update",{**target,"sort_order":0},{}),("delete",{**target,"archive_pages":False},{}),
+            ("list_pages",{**target,"per_page":2,"parent_id":"p","search":"notes"},{**PAGE,"results":[{}]}),
+            ("search_pages",{**target,"search":"find"},[{}]),("add_pages",{**target,"page_ids":"p,q"},[{}]),
+            ("remove_page",{**target,"page_collection_id":"join"},{}),
+            ("list_members",target,[{}]),("add_member",{**target,"user_id":"u","member_access":"edit"},{}),
+            ("update_member",{**target,"collection_member_id":"member","member_access":"comment"},{}),
+            ("remove_member",{**target,"collection_member_id":"member"},{}),
+        ]:
+            with self.subTest(action=action):
+                self.check("collection",action,args,response)
+        for args in ({"workitem_identifier":"ENG-1"},{"project_id":"p","workitem_id":"i"}):
+            self.check("workitem_subscriber","list",args,{"subscriber_ids":["u"]})
+            self.check("workitem_subscriber","manage",{**args,"add_user_id":"u,v","remove_user_id":"x"},{"subscriber_ids":["u","v"]})
+
+    def test_dashboards(self):
+        board={"dashboard_id":"d"}
+        widget={**board,"widget_id":"w"}
+        row={"id":"d"}
+        chart={"schema":{"priority":{}},"page":2}
+        page={"pagination":{"style":"cursor"},"data":[row],"next_cursor":"c","has_more":True}
+        for action,args,response in [
+            ("list",{"per_page":2,"search":"Team"},page),("retrieve",board,row),
+            ("create",{"name":"Stats","access":"private","pql":"priority = 'high'","project_ids":["p"]},row),
+            ("update",{**board,"project_ids":[]},row),("copy",{**board,"name":"Copy"},row),("delete",board,{}),
+            ("list_widget_types",{},{"data":[{"chart_type":"BAR_CHART"}]}),
+            ("list_widgets",{**board,"cursor":"c"},page),("retrieve_widget",widget,row),
+            ("create_widget",{**board,"name":"Bars","chart_type":"BAR_CHART","chart_model":"BASIC","config":"{}","width":1,"x_axis_coord":0},row),
+            ("update_widget",{**widget,"clear":["group_by"],"pql":"state = 'done'"},row),
+            ("delete_widget",widget,{}),("get_chart",{**widget,"row_ids":["x","none"],"column_page":2},chart),
+            ("get_charts",{**board,"widget_ids":["w","other"]},{"data":[{"widget_id":"w","chart":chart}]}),
+        ]:
+            with self.subTest(action=action):
+                self.check("dashboard",action,args,response)
+
+    def test_saved(self):
+        for kind,scope in [("project",{}),("workitem",{}),("page",{}),("workitem",{"project_id":"p"}),("page",{"project_id":"p"})]:
+            template={**scope,"kind":kind}
+            target={**template,"template_id":"tpl"}
+            row={"name":"Plan"}
+            for action,args,response in [
+                ("list",template,{"results":[row]} if scope else [row]),
+                ("create",{**template,"name":"Plan","description":"Help","template_data":"{}"},row),
+                ("update",{**target,"template_data":'{"name":"New"}'},row),("delete",target,{}),
+            ]:
+                with self.subTest(kind=kind,scope=scope,action=action):
+                    self.check("template",action,args,response)
+        def items(url):
+            page = dict(parse_qsl(url.query))
+            return {"data":[{"id":"b" if "offset" in page else "a"}],"pagination":{"style":"offset"},"next":None if "offset" in page else 1}
+        for scope in ({},{"project_id":"p"}):
+            target={**scope,"view_id":"v"}
+            row={"id":"v"}
+            for action,args,response in [
+                ("list",scope,items),("retrieve",target,row),
+                ("create",{**scope,"name":"Due","access":"public","pql":"priority = 'high'"},row),
+                ("update",{**target,"pql":None},row),("delete",target,{}),
+            ]:
+                with self.subTest(scope=scope,action=action):
+                    self.check("view",action,args,response)
 
     def test_projects(self):
         target = {"project_id":"p"}

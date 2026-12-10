@@ -1,0 +1,54 @@
+{
+  "chart_type": [
+    "BAR_CHART",
+    "LINE_CHART",
+    "AREA_CHART",
+    "PIE_CHART",
+    "DONUT_CHART",
+    "NUMBER",
+    "TABLE_CHART",
+    "WORK_ITEMS_TABLE",
+    "ASSIGNED_WORK_ITEMS_TABLE",
+    "WORK_ITEMS_STATISTICS",
+    "WORK_ITEM_TYPE_PROGRESS",
+    "WORK_ITEMS_SMART_COUNTER",
+    "WORK_ITEMS_SMART_GAUGE",
+    "CYCLE_PROGRESS_BAR",
+    "ACTIVE_CYCLE_PROGRESS_BAR",
+    "INTAKE_VOLUME_BY_SOURCE",
+    "INTAKE_ITEMS_AGEING",
+    "INTAKE_ACCEPT_VS_DECLINE_AVERAGE",
+    "INTAKE_ACCEPT_VS_DECLINE",
+    "INTAKE_BREAKDOWN"
+  ],
+  "chart_model": [
+    "BASIC",
+    "STACKED",
+    "GROUPED",
+    "MULTI_LINE",
+    "COMPARISON",
+    "PROGRESS"
+  ],
+  "x_axis_date_grouping": [
+    "DAY",
+    "WEEK",
+    "MONTH",
+    "YEAR"
+  ],
+  "y_axis_metric": [
+    "WORK_ITEM_COUNT",
+    "ESTIMATE_POINT_COUNT",
+    "PENDING_WORK_ITEM_COUNT",
+    "COMPLETED_WORK_ITEM_COUNT",
+    "IN_PROGRESS_WORK_ITEM_COUNT",
+    "WORK_ITEM_DUE_THIS_WEEK_COUNT",
+    "WORK_ITEM_DUE_TODAY_COUNT",
+    "BLOCKED_WORK_ITEM_COUNT"
+  ],
+  "clear": [
+    "x_axis_property",
+    "x_axis_date_grouping",
+    "y_axis_metric",
+    "group_by"
+  ]
+}

@@ -738,5 +738,482 @@
       ],
       "optional": []
     }
+  },
+  "project_estimate": {
+    "retrieve": {
+      "required": [
+        "project_id"
+      ],
+      "optional": []
+    },
+    "create": {
+      "required": [
+        "project_id",
+        "name"
+      ],
+      "optional": [
+        "type",
+        "description",
+        "last_used",
+        "external_source",
+        "external_id"
+      ]
+    },
+    "update": {
+      "required": [
+        "project_id"
+      ],
+      "optional": [
+        "name",
+        "description",
+        "external_source",
+        "external_id"
+      ]
+    },
+    "delete": {
+      "required": [
+        "project_id"
+      ],
+      "optional": []
+    },
+    "link": {
+      "required": [
+        "project_id",
+        "estimate_id"
+      ],
+      "optional": []
+    },
+    "list_points": {
+      "required": [
+        "project_id",
+        "estimate_id"
+      ],
+      "optional": []
+    },
+    "create_points": {
+      "required": [
+        "project_id",
+        "estimate_id",
+        "points"
+      ],
+      "optional": []
+    },
+    "update_point": {
+      "required": [
+        "project_id",
+        "estimate_id",
+        "estimate_point_id"
+      ],
+      "optional": [
+        "value",
+        "key",
+        "description",
+        "external_source",
+        "external_id"
+      ]
+    },
+    "delete_point": {
+      "required": [
+        "project_id",
+        "estimate_id",
+        "estimate_point_id"
+      ],
+      "optional": []
+    }
+  },
+  "intake": {
+    "list": {
+      "required": [
+        "project_id"
+      ],
+      "optional": [
+        "cursor",
+        "per_page"
+      ]
+    },
+    "retrieve": {
+      "required": [
+        "project_id",
+        "workitem_id"
+      ],
+      "optional": []
+    },
+    "create": {
+      "required": [
+        "project_id",
+        "name"
+      ],
+      "optional": [
+        "description_html",
+        "priority"
+      ]
+    },
+    "update": {
+      "required": [
+        "project_id",
+        "workitem_id"
+      ],
+      "optional": [
+        "status",
+        "snoozed_till",
+        "duplicate_to",
+        "source",
+        "source_email"
+      ]
+    },
+    "delete": {
+      "required": [
+        "project_id",
+        "workitem_id"
+      ],
+      "optional": []
+    }
+  },
+  "collection": {
+    "list": {
+      "required": [],
+      "optional": []
+    },
+    "retrieve": {
+      "required": [
+        "collection_id"
+      ],
+      "optional": []
+    },
+    "create": {
+      "required": [
+        "name"
+      ],
+      "optional": [
+        "access"
+      ]
+    },
+    "update": {
+      "required": [
+        "collection_id"
+      ],
+      "optional": [
+        "name",
+        "sort_order"
+      ]
+    },
+    "delete": {
+      "required": [
+        "collection_id"
+      ],
+      "optional": [
+        "archive_pages"
+      ]
+    },
+    "list_pages": {
+      "required": [
+        "collection_id"
+      ],
+      "optional": [
+        "search",
+        "parent_id",
+        "cursor",
+        "per_page"
+      ]
+    },
+    "search_pages": {
+      "required": [
+        "collection_id"
+      ],
+      "optional": [
+        "search"
+      ]
+    },
+    "add_pages": {
+      "required": [
+        "collection_id",
+        "page_ids"
+      ],
+      "optional": []
+    },
+    "remove_page": {
+      "required": [
+        "collection_id",
+        "page_collection_id"
+      ],
+      "optional": []
+    },
+    "list_members": {
+      "required": [
+        "collection_id"
+      ],
+      "optional": []
+    },
+    "add_member": {
+      "required": [
+        "collection_id",
+        "user_id",
+        "member_access"
+      ],
+      "optional": []
+    },
+    "update_member": {
+      "required": [
+        "collection_id",
+        "collection_member_id",
+        "member_access"
+      ],
+      "optional": []
+    },
+    "remove_member": {
+      "required": [
+        "collection_id",
+        "collection_member_id"
+      ],
+      "optional": []
+    }
+  },
+  "workitem_subscriber": {
+    "list": {
+      "required": [],
+      "optional": [
+        "workitem_identifier",
+        "project_id",
+        "workitem_id"
+      ]
+    },
+    "manage": {
+      "required": [],
+      "optional": [
+        "workitem_identifier",
+        "project_id",
+        "workitem_id",
+        "add_user_id",
+        "remove_user_id"
+      ]
+    }
+  },
+  "dashboard": {
+    "list": {
+      "required": [],
+      "optional": [
+        "search",
+        "cursor",
+        "per_page"
+      ]
+    },
+    "retrieve": {
+      "required": [
+        "dashboard_id"
+      ],
+      "optional": []
+    },
+    "create": {
+      "required": [
+        "name"
+      ],
+      "optional": [
+        "access",
+        "project_ids",
+        "pql"
+      ]
+    },
+    "update": {
+      "required": [
+        "dashboard_id"
+      ],
+      "optional": [
+        "name",
+        "access",
+        "project_ids",
+        "pql"
+      ]
+    },
+    "delete": {
+      "required": [
+        "dashboard_id"
+      ],
+      "optional": []
+    },
+    "copy": {
+      "required": [
+        "dashboard_id"
+      ],
+      "optional": [
+        "name"
+      ]
+    },
+    "list_widget_types": {
+      "required": [],
+      "optional": []
+    },
+    "list_widgets": {
+      "required": [
+        "dashboard_id"
+      ],
+      "optional": [
+        "cursor",
+        "per_page"
+      ]
+    },
+    "retrieve_widget": {
+      "required": [
+        "dashboard_id",
+        "widget_id"
+      ],
+      "optional": []
+    },
+    "create_widget": {
+      "required": [
+        "dashboard_id",
+        "name",
+        "chart_type",
+        "chart_model"
+      ],
+      "optional": [
+        "x_axis_property",
+        "x_axis_date_grouping",
+        "y_axis_metric",
+        "group_by",
+        "config",
+        "pql",
+        "width",
+        "height",
+        "x_axis_coord",
+        "y_axis_coord"
+      ]
+    },
+    "update_widget": {
+      "required": [
+        "dashboard_id",
+        "widget_id"
+      ],
+      "optional": [
+        "name",
+        "chart_type",
+        "chart_model",
+        "x_axis_property",
+        "x_axis_date_grouping",
+        "y_axis_metric",
+        "group_by",
+        "config",
+        "pql",
+        "width",
+        "height",
+        "x_axis_coord",
+        "y_axis_coord",
+        "clear"
+      ]
+    },
+    "delete_widget": {
+      "required": [
+        "dashboard_id",
+        "widget_id"
+      ],
+      "optional": []
+    },
+    "get_chart": {
+      "required": [
+        "dashboard_id",
+        "widget_id"
+      ],
+      "optional": [
+        "page",
+        "column_page",
+        "row_ids"
+      ]
+    },
+    "get_charts": {
+      "required": [
+        "dashboard_id"
+      ],
+      "optional": [
+        "widget_ids"
+      ]
+    }
+  },
+  "template": {
+    "list": {
+      "required": [
+        "kind"
+      ],
+      "optional": [
+        "project_id"
+      ]
+    },
+    "create": {
+      "required": [
+        "kind",
+        "name",
+        "template_data"
+      ],
+      "optional": [
+        "project_id",
+        "description"
+      ]
+    },
+    "update": {
+      "required": [
+        "kind",
+        "template_id"
+      ],
+      "optional": [
+        "project_id",
+        "name",
+        "description",
+        "template_data"
+      ]
+    },
+    "delete": {
+      "required": [
+        "kind",
+        "template_id"
+      ],
+      "optional": [
+        "project_id"
+      ]
+    }
+  },
+  "view": {
+    "list": {
+      "required": [],
+      "optional": [
+        "project_id"
+      ]
+    },
+    "retrieve": {
+      "required": [
+        "view_id"
+      ],
+      "optional": [
+        "project_id"
+      ]
+    },
+    "create": {
+      "required": [
+        "name"
+      ],
+      "optional": [
+        "project_id",
+        "description",
+        "pql",
+        "access"
+      ]
+    },
+    "update": {
+      "required": [
+        "view_id"
+      ],
+      "optional": [
+        "project_id",
+        "name",
+        "description",
+        "pql",
+        "access"
+      ]
+    },
+    "delete": {
+      "required": [
+        "view_id"
+      ],
+      "optional": [
+        "project_id"
+      ]
+    }
   }
 }
