@@ -1,6 +1,11 @@
 # planecli
 
-Use Plane from your terminal. This Rust CLI has 233 actions in 33 groups. Commands print JSON.
+## TL;DR
+
+Use Plane from your terminal. List projects, find a task, or create a work item. The CLI has 233 actions in 33 groups and prints JSON.
+
+- **Using Plane yourself?** [Set up your key and find your first task](docs/quick-start.md).
+- **Using Claude Code, Codex, or omp?** [Give your agent a ready-to-use prompt](docs/agents.md).
 
 ## Install
 
