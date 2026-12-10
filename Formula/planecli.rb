@@ -1,8 +1,8 @@
 class Planecli < Formula
   desc "Use Plane from your terminal"
   homepage "https://nguyenhuy158.github.io/planecli/"
-  url "https://github.com/nguyenhuy158/planecli/archive/refs/tags/v0.6.0.tar.gz"
-  sha256 "bd27e907dd8f5d83c8b022412153724ebdb1fc9f11d1228efb56c3553cbd3f89"
+  url "https://github.com/nguyenhuy158/planecli/archive/refs/tags/v0.7.0.tar.gz"
+  sha256 "f7f8f103f2693942e6eafa14f1f2b819b0ca7a75dc546864d31bae3c03e3cb4e"
 
   depends_on "rust" => :build
 
