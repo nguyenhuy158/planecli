@@ -35,6 +35,10 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Resource {
+    #[command(about = "Show the user for your Plane API key.")]
+    Whoami,
+    #[command(about = "Check your setup and read access to the workspace.")]
+    Doctor,
     #[command(subcommand, about = "Work with tasks and issues.")]
     WorkItem(Item),
 }
@@ -91,23 +95,29 @@ fn run() -> Result<()> {
         println!("{}", serde_json::to_string_pretty(&result)?);
         return Ok(());
     }
-    let task = match Cli::from_arg_matches(&matches)?.resource {
-        Resource::WorkItem(item) => match item {
-            Item::List { project } => Task::ListItems { project },
-            Item::Get { project, id } => Task::ReadItem { project, id },
-            Item::Create { project, name } => Task::CreateItem { project, name },
-            Item::Update {
-                project,
-                id,
-                fields,
-            } => Task::UpdateItem {
-                project,
-                id,
-                fields: serde_json::from_str(&fields)?,
+    let command = Cli::from_arg_matches(&matches)?.resource;
+    let plane = http::PlaneHttp::from_env()?;
+    let result = match command {
+        Resource::Whoami => member::run(&plane, member::ME, Default::default())?,
+        Resource::Doctor => project::check_workspace(&plane)?,
+        Resource::WorkItem(item) => execute(
+            &plane,
+            match item {
+                Item::List { project } => Task::ListItems { project },
+                Item::Get { project, id } => Task::ReadItem { project, id },
+                Item::Create { project, name } => Task::CreateItem { project, name },
+                Item::Update {
+                    project,
+                    id,
+                    fields,
+                } => Task::UpdateItem {
+                    project,
+                    id,
+                    fields: serde_json::from_str(&fields)?,
+                },
             },
-        },
+        )?,
     };
-    let result = execute(&http::PlaneHttp::from_env()?, task)?;
     println!("{}", serde_json::to_string_pretty(&result)?);
     Ok(())
 }

@@ -3,7 +3,7 @@ use crate::resource::{PlaneApi, Verb, fill_defaults};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 pub const RESOURCE: &str = "member";
-const ME: &str = "me";
+pub const ME: &str = "me";
 const USER: &str = "user_lite";
 const LIST_WORKSPACE: &str = "list_workspace";
 const LIST_PROJECT: &str = "list_project";

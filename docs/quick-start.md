@@ -18,7 +18,7 @@
 
    Plane Cloud users can go to step 3. For your own Plane server, also run `export PLANE_BASE_URL=https://plane.example.com` with your server address.
 
-3. Run `planecli project list`. Find your project under `results` and copy its `id`. Replace `PROJECT_ID` below to list up to ten work items.
+3. Run `planecli doctor` to check access to this workspace. It prints `{"ok": true}` on success. Run `planecli whoami` to see which account your API key uses. Then run `planecli project list`. Find your project under `results` and copy its `id`. Replace `PROJECT_ID` below to list up to ten work items.
 
    ```sh
    planecli workitem list --project-id PROJECT_ID --per-page 10

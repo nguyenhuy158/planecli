@@ -57,6 +57,21 @@ class CliTests(unittest.TestCase):
                 self.assertTrue(json.loads(result.stdout)["ok"])
                 self.assertEqual(self.server.calls[-1], (method, PREFIX + path, body, "test"))
 
+    def test_diagnostics(self):
+        who = self.cli("whoami")
+        self.assertEqual(who.returncode, 0, who.stderr)
+        self.assertEqual(self.server.calls[-1], ("GET", "/api/v1/users/me/", None, "test"))
+        self.assertEqual(who.stdout, self.cli("member", "me").stdout)
+        doctor = self.cli("doctor")
+        self.assertEqual(doctor.returncode, 0, doctor.stderr)
+        self.assertEqual(json.loads(doctor.stdout), {"ok": True})
+        self.assertEqual(self.server.calls[-1], ("GET", PREFIX + "projects-lite/?per_page=1&include_archived=false", None, "test"))
+        self.server.code = 403
+        for command in ("doctor", "whoami"):
+            result = self.cli(command)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("403", result.stderr)
+
     def test_error(self):
         self.server.code = 403
         result = self.cli("project", "list")
