@@ -24,3 +24,5 @@ planecli work-item update --project PROJECT_ID --id ITEM_ID --fields '{"name":"C
 ```
 
 [Versions and open work](https://github.com/nguyenhuy158/planecli/milestones) · [Original Plane MCP server](https://github.com/makeplane/plane-mcp-server)
+
+[Run the tests](docs/test.md)

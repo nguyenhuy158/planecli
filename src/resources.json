@@ -1,0 +1,263 @@
+{
+  "milestone": {
+    "list": {
+      "required": [
+        "project_id"
+      ],
+      "optional": [
+        "cursor",
+        "per_page"
+      ]
+    },
+    "retrieve": {
+      "required": [
+        "project_id",
+        "milestone_id"
+      ],
+      "optional": []
+    },
+    "create": {
+      "required": [
+        "project_id",
+        "title"
+      ],
+      "optional": [
+        "target_date",
+        "external_source",
+        "external_id"
+      ]
+    },
+    "update": {
+      "required": [
+        "project_id",
+        "milestone_id"
+      ],
+      "optional": [
+        "title",
+        "target_date",
+        "external_source",
+        "external_id"
+      ]
+    },
+    "delete": {
+      "required": [
+        "project_id",
+        "milestone_id"
+      ],
+      "optional": []
+    },
+    "list_workitems": {
+      "required": [
+        "project_id",
+        "milestone_id"
+      ],
+      "optional": [
+        "cursor",
+        "per_page"
+      ]
+    },
+    "manage_workitems": {
+      "required": [
+        "project_id",
+        "milestone_id"
+      ],
+      "optional": [
+        "add_ids",
+        "remove_ids"
+      ]
+    }
+  },
+  "label": {
+    "list": {
+      "required": [
+        "project_id"
+      ],
+      "optional": [
+        "cursor",
+        "per_page"
+      ]
+    },
+    "retrieve": {
+      "required": [
+        "project_id",
+        "label_id"
+      ],
+      "optional": []
+    },
+    "create": {
+      "required": [
+        "project_id",
+        "name"
+      ],
+      "optional": [
+        "color",
+        "description",
+        "parent",
+        "sort_order",
+        "external_source",
+        "external_id"
+      ]
+    },
+    "update": {
+      "required": [
+        "project_id",
+        "label_id"
+      ],
+      "optional": [
+        "name",
+        "color",
+        "description",
+        "parent",
+        "sort_order",
+        "external_source",
+        "external_id"
+      ]
+    },
+    "delete": {
+      "required": [
+        "project_id",
+        "label_id"
+      ],
+      "optional": []
+    }
+  },
+  "workspace": {
+    "retrieve": {
+      "required": [],
+      "optional": []
+    },
+    "get_features": {
+      "required": [],
+      "optional": []
+    },
+    "update_features": {
+      "required": [],
+      "optional": [
+        "project_grouping",
+        "initiatives",
+        "teams",
+        "customers",
+        "wiki",
+        "pi"
+      ]
+    }
+  },
+  "get_pql_reference": {
+    "read": {
+      "required": [],
+      "optional": [
+        "detail"
+      ]
+    }
+  },
+  "workitem_link": {
+    "list": {
+      "required": [
+        "project_id",
+        "workitem_id"
+      ],
+      "optional": [
+        "cursor",
+        "per_page"
+      ]
+    },
+    "retrieve": {
+      "required": [
+        "project_id",
+        "workitem_id",
+        "link_id"
+      ],
+      "optional": []
+    },
+    "create": {
+      "required": [
+        "project_id",
+        "workitem_id",
+        "url"
+      ],
+      "optional": [
+        "title"
+      ]
+    },
+    "update": {
+      "required": [
+        "project_id",
+        "workitem_id",
+        "link_id"
+      ],
+      "optional": [
+        "url",
+        "title"
+      ]
+    },
+    "delete": {
+      "required": [
+        "project_id",
+        "workitem_id",
+        "link_id"
+      ],
+      "optional": []
+    }
+  },
+  "work_log": {
+    "list": {
+      "required": [
+        "project_id",
+        "workitem_id"
+      ],
+      "optional": [
+        "cursor",
+        "per_page"
+      ]
+    },
+    "create": {
+      "required": [
+        "project_id",
+        "workitem_id",
+        "duration"
+      ],
+      "optional": [
+        "description"
+      ]
+    },
+    "update": {
+      "required": [
+        "project_id",
+        "workitem_id",
+        "work_log_id"
+      ],
+      "optional": [
+        "duration",
+        "description"
+      ]
+    },
+    "delete": {
+      "required": [
+        "project_id",
+        "workitem_id",
+        "work_log_id"
+      ],
+      "optional": []
+    }
+  },
+  "workitem_activity": {
+    "list": {
+      "required": [
+        "project_id",
+        "workitem_id"
+      ],
+      "optional": [
+        "cursor",
+        "per_page"
+      ]
+    },
+    "retrieve": {
+      "required": [
+        "project_id",
+        "workitem_id",
+        "activity_id"
+      ],
+      "optional": []
+    }
+  }
+}

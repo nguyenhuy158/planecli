@@ -5,7 +5,7 @@ use std::{env, time::Duration};
 
 const API_KEY: &str = "PLANE_API_KEY";
 const BASE_URL: &str = "PLANE_BASE_URL";
-const WORKSPACE: &str = "PLANE_WORKSPACE_SLUG";
+pub const WORKSPACE: &str = "PLANE_WORKSPACE_SLUG";
 const CLOUD: &str = "https://api.plane.so";
 const AUTH_HEADER: &str = "X-Api-Key";
 const API_PATH: [&str; 3] = ["api", "v1", "workspaces"];
@@ -99,6 +99,29 @@ impl Plane for PlaneHttp {
                 (Method::PATCH, Some(fields))
             }
         };
+        self.send(method, url, body)
+    }
+}
+
+impl crate::resource::PlaneApi for PlaneHttp {
+    fn call(
+        &self,
+        op: crate::resource::Verb,
+        path: &[&str],
+        query: &[(String, String)],
+        data: Option<Value>,
+    ) -> Result<Value> {
+        let mut url = self.workspace.clone();
+        append(&mut url, path)?;
+        if !query.is_empty() {
+            url.query_pairs_mut().extend_pairs(query);
+        }
+        self.send(Method::from_bytes(op.as_str().as_bytes())?, url, data)
+    }
+}
+
+impl PlaneHttp {
+    fn send(&self, method: Method, url: Url, body: Option<Value>) -> Result<Value> {
         let mut request = self
             .client
             .request(method, url)

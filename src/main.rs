@@ -1,7 +1,9 @@
+mod cli;
 mod core;
 mod http;
+mod resource;
 
-use clap::{Parser, Subcommand};
+use clap::{CommandFactory, FromArgMatches, Parser, Subcommand};
 use core::{Result, Task, execute};
 
 #[derive(Parser)]
@@ -58,7 +60,14 @@ enum Item {
 }
 
 fn run() -> Result<()> {
-    let task = match Cli::parse().resource {
+    let matches = cli::commands(Cli::command()).get_matches();
+    if let Some((name, sub)) = matches.subcommand()
+        && let Some(result) = cli::run(name, sub)
+    {
+        println!("{}", serde_json::to_string_pretty(&result?)?);
+        return Ok(());
+    }
+    let task = match Cli::from_arg_matches(&matches)?.resource {
         Resource::Project(Project::List) => Task::ListProjects,
         Resource::WorkItem(item) => match item {
             Item::List { project } => Task::ListItems { project },

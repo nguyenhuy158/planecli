@@ -1,0 +1,90 @@
+{
+  "label": {
+    "id": null,
+    "created_at": null,
+    "updated_at": null,
+    "deleted_at": null,
+    "description": null,
+    "color": null,
+    "sort_order": null,
+    "external_source": null,
+    "external_id": null,
+    "created_by": null,
+    "updated_by": null,
+    "workspace": null,
+    "project": null,
+    "parent": null
+  },
+  "milestone": {
+    "id": null,
+    "target_date": null,
+    "external_source": null,
+    "external_id": null,
+    "created_at": null,
+    "updated_at": null
+  },
+  "milestone_item": {
+    "id": null,
+    "issue": null,
+    "milestone": null
+  },
+  "workspace": {
+    "project_grouping": null,
+    "initiatives": null,
+    "teams": null,
+    "customers": null,
+    "wiki": null,
+    "pi": null,
+    "work_item_types": null,
+    "releases": null,
+    "states_owned_by_workspace": null
+  },
+  "workitem_link": {
+    "id": null,
+    "created_at": null,
+    "updated_at": null,
+    "deleted_at": null,
+    "title": null,
+    "metadata": null,
+    "created_by": null,
+    "updated_by": null,
+    "project": null,
+    "workspace": null,
+    "issue": null
+  },
+  "work_log": {
+    "id": null,
+    "created_at": null,
+    "updated_at": null,
+    "description": null,
+    "duration": null,
+    "created_by": null,
+    "updated_by": null,
+    "project_id": null,
+    "workspace_id": null,
+    "logged_by": null
+  },
+  "workitem_activity": {
+    "id": null,
+    "created_at": null,
+    "updated_at": null,
+    "deleted_at": null,
+    "verb": null,
+    "field": null,
+    "old_value": null,
+    "new_value": null,
+    "comment": null,
+    "attachments": null,
+    "old_identifier": null,
+    "new_identifier": null,
+    "epoch": null,
+    "issue": null,
+    "issue_comment": null,
+    "actor": null
+  },
+  "link_page": {
+    "grouped_by": null,
+    "sub_grouped_by": null,
+    "extra_stats": null
+  }
+}
