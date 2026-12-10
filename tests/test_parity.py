@@ -32,6 +32,21 @@ class Handler(BaseHTTPRequestHandler):
 
 
 class PortTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.checked = set()
+
+    @classmethod
+    def tearDownClass(cls):
+        from plane_mcp.tools.registry import RESOURCES
+
+        specs = json.loads((BINARY.parents[2] / "src/resources.json").read_text())
+        expected = {(mod.NAME, action.name) for mod in RESOURCES if mod.NAME in specs for action in mod.ACTIONS}
+        missing = expected - cls.checked
+        if missing:
+            raise AssertionError(f"Actions without a passing comparison: {sorted(missing)}")
+        print(f"{len(expected)} actions matched Plane MCP.")
+
     def check(self, name, action, args, response):
         tool = self.tools[name]
         self.server.response = response
@@ -49,9 +64,10 @@ class PortTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.server.calls, calls)
         self.assertEqual(json.loads(result.stdout), expected)
+        self.checked.add((name, action))
 
     def setUp(self):
-        from plane_mcp.tools import label, milestone, workspace, get_pql_reference, work_log, workitem_activity, workitem_link
+        from plane_mcp.tools import customer_property, customer, customer_request, release, release_tag, release_label, project, label, milestone, workspace, get_pql_reference, work_log, workitem_activity, workitem_link
 
         self.tools = {}
 
@@ -72,8 +88,97 @@ class PortTests(unittest.TestCase):
         context = patch.dict(os.environ, dict(PLANE_INTERNAL_BASE_URL="", PLANE_API_KEY="test", PLANE_WORKSPACE_SLUG="demo", PLANE_BASE_URL=f"http://127.0.0.1:{self.server.server_port}"))
         context.start()
         self.addCleanup(context.stop)
-        for module in (label, milestone, workspace, get_pql_reference, work_log, workitem_activity, workitem_link):
+        for module in (customer_property, customer, customer_request, release, release_tag, release_label, project, label, milestone, workspace, get_pql_reference, work_log, workitem_activity, workitem_link):
             module.register(Register())
+
+    def test_releases(self):
+        release = {"release_id":"r"}
+        for name, key, fields in [
+            ("release","release_id",{"name":"Alpha","status":"unreleased","tag_id":"tag","lead_id":"lead","is_prerelease":False}),
+            ("release_tag","tag_id",{"version":"v1","commit_hash":"abc","git_tag":"v1"}),
+            ("release_label","label_id",{"name":"Fix","color":"#ff00ff","sort_order":0}),
+        ]:
+            target = {key:"id"}
+            cases = [("list",{"per_page":2,"cursor":"c"},{**PAGE,"results":[{}]}),
+                     ("create",fields,{}),("update",{**target,**fields},{}),("delete",target,{})]
+            if name != "release_label":
+                cases.append(("retrieve",target,{}))
+            for action,args,response in cases:
+                with self.subTest(name=name,action=action):
+                    self.check(name,action,args,response)
+        for action, args, response in [
+            ("get_changelog",release,{}),
+            ("update_changelog",{**release,"description_stripped":"One & two\n\nThree"},{}),
+            ("update_changelog",{**release,"description_html":"<p>Yes</p>"},{}),
+            ("list_workitems",release,{**PAGE,"results":[{"id":"id"}]}),
+            ("manage_workitems",{**release,"add_ids":"a,b","remove_ids":"c"},{}),
+        ]:
+            self.check("release",action,args,response)
+        for action in ("attach","detach"):
+            self.check("release_label",action,{**release,"label_ids":"a,b"},[])
+        self.check("release_label","list",release,{**PAGE,"results":[{}]})
+
+    def test_customer_properties(self):
+        spec = {"display_name":"Memo","property_type":"TEXT"}
+        row = {**spec, "options":[{"name":"One"}]}
+        target = {"property_id":"p"}
+        customer = {"customer_id":"c"}
+        for action,args,response in [
+            ("list",{"cursor":"c"},{**PAGE,"results":[row]}),
+            ("create",{**spec,"default_value":"one, two","is_required":False},row),
+            ("create",{"display_name":"Day","property_type":"DATETIME"},row),
+            ("create",{"display_name":"Pick","property_type":"OPTION","options":'[{"name":"One"}]'},row),
+            ("retrieve",target,row),
+            ("update",{**target,"is_active":False,"description":"Changed"},row),
+            ("delete",target,{}),
+            ("get_values",customer,{"p":["Yes"]}),
+            ("get_values",{**customer,**target},{}),
+            ("set_values",{**customer,"values":'{"p":["Yes"]}'},{}),
+        ]:
+            with self.subTest(action=action):
+                self.check("customer_property",action,args,response)
+
+    def test_customers(self):
+        for name,parent,target,write in [
+            ("customer",{},{"customer_id":"c"},{"employees":3,"external_source":"CRM","external_id":"e"}),
+            ("customer_request",{"customer_id":"c"},{"customer_id":"c","request_id":"r"},{"description_html":"<p>X</p>","link":"https://example.org"}),
+        ]:
+            record = {"name":"Test"}
+            create = {**parent, **write, **record}
+            if name == "customer_request":
+                create["workitem_ids"] = "a,b"
+            for action,args,response in [
+                ("list",{**parent,"query":"term","per_page":1},{**PAGE,"results":[record]}),
+                ("create",create,record),("update",{**target,**write},record),
+                ("retrieve",target,record),("delete",target,{}),
+            ]:
+                with self.subTest(name=name,action=action):
+                    self.check(name,action,args,response)
+        self.check("customer","delete",{"external_source":"CRM","external_id":"e"},{})
+        customer = {"customer_id":"c","customer_request_id":"r"}
+        self.check("customer","list_workitems",{**customer,"search":"fix"},[{"id":"i","project__identifier":"T"}])
+        self.check("customer","manage_workitems",{**customer,"link_ids":"a,b","unlink_ids":"c,d"},{})
+
+    def test_projects(self):
+        target = {"project_id":"p"}
+        record = {"id":"p","name":"Demo","identifier":"D"}
+        write = {"description":"A & B\n<C>", "timezone":"UTC","archive_in":0,"close_in":2}
+        page = {**PAGE,"results":[record]}
+        for action, args, response in [
+            ("list",{},page),
+            ("list",{"cursor":"page:2","per_page":1,"order_by":"name"},page),
+            ("create",{"name":"Demo","identifier":"D",**write},record),
+            ("update",{**target,**write,"network":0,"is_time_tracking_enabled":False},record),
+            ("retrieve",target,record),
+            ("archive",target,{}),
+            ("unarchive",target,{}),
+            ("delete",target,{}),
+            ("worklog_summary",target,[{"issue_id":"i","duration":5}]),
+            ("get_features",target,{"cycles":True}),
+            ("update_features",{**target,"workitem_types":False},{"work_item_types":False}),
+        ]:
+            with self.subTest(action=action):
+                self.check("project",action,args,response)
 
     def test_item_children(self):
         parent = dict(project_id="p", workitem_id="i")

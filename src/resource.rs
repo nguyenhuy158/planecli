@@ -90,7 +90,7 @@ pub fn names<'a>(spec: &'a Value, key: &str) -> impl Iterator<Item = &'a str> {
         .filter_map(Value::as_str)
 }
 
-fn ids(raw: &str) -> Result<Vec<String>> {
+pub fn ids(raw: &str) -> Result<Vec<String>> {
     if raw.trim_start().starts_with('[') {
         return Ok(serde_json::from_str(raw)?);
     }
@@ -112,6 +112,15 @@ pub fn execute(
         if args.get(key).is_none_or(|value| value.trim().is_empty()) {
             return Err(format!("Enter {key}.").into());
         }
+    }
+    if crate::customer::handles(name) {
+        return crate::customer::run(plane, name, action, args);
+    }
+    if crate::release::handles(name) {
+        return crate::release::run(plane, name, action, args);
+    }
+    if name == crate::project::RESOURCE {
+        return crate::project::run(plane, action, args);
     }
     if name == WORKSPACE {
         let mut result = if action == GET_FEATURES {
@@ -256,7 +265,7 @@ pub fn execute(
     Ok(record)
 }
 
-fn fill_defaults(record: &mut Value, model: &str) -> Result<()> {
+pub fn fill_defaults(record: &mut Value, model: &str) -> Result<()> {
     let object = record
         .as_object_mut()
         .ok_or("Plane returned a bad record.")?;
@@ -283,4 +292,15 @@ pub fn workspace_info(slug: String) -> Value {
     const VIA: &str = "connected_via";
     const ENV: &str = "environment";
     json!({(SLUG):slug,(ID):null,(NAME):null,(VIA):ENV})
+}
+
+pub fn paragraph(text: &str) -> String {
+    let escaped = text
+        .replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+        .replace('\'', "&#x27;")
+        .replace('\n', "<br/>");
+    format!("<p>{escaped}</p>")
 }

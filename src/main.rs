@@ -1,6 +1,10 @@
 mod cli;
 mod core;
+mod customer;
+mod customer_property;
 mod http;
+mod project;
+mod release;
 mod resource;
 
 use clap::{CommandFactory, FromArgMatches, Parser, Subcommand};
@@ -15,16 +19,8 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Resource {
-    #[command(subcommand, about = "Work with projects.")]
-    Project(Project),
     #[command(subcommand, about = "Work with tasks and issues.")]
     WorkItem(Item),
-}
-
-#[derive(Subcommand)]
-enum Project {
-    #[command(about = "List projects in this workspace.")]
-    List,
 }
 
 #[derive(Subcommand)]
@@ -68,7 +64,6 @@ fn run() -> Result<()> {
         return Ok(());
     }
     let task = match Cli::from_arg_matches(&matches)?.resource {
-        Resource::Project(Project::List) => Task::ListProjects,
         Resource::WorkItem(item) => match item {
             Item::List { project } => Task::ListItems { project },
             Item::Get { project, id } => Task::ReadItem { project, id },

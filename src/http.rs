@@ -10,7 +10,6 @@ const CLOUD: &str = "https://api.plane.so";
 const AUTH_HEADER: &str = "X-Api-Key";
 const API_PATH: [&str; 3] = ["api", "v1", "workspaces"];
 const PROJECTS: &str = "projects";
-const PROJECT_LIST: &str = "projects-lite";
 const ITEMS: &str = "work-items";
 const NAME: &str = "name";
 const TIMEOUT: Duration = Duration::from_secs(30);
@@ -71,10 +70,6 @@ impl Plane for PlaneHttp {
     fn run(&self, task: Task) -> Result<Value> {
         let mut url = self.workspace.clone();
         let (method, body) = match task {
-            Task::ListProjects => {
-                append(&mut url, &[PROJECT_LIST])?;
-                (Method::GET, None)
-            }
             Task::ListItems { project } => {
                 if let Some(id) = project {
                     append(&mut url, &[PROJECTS, &id])?;

@@ -17,7 +17,8 @@ class Handler(BaseHTTPRequestHandler):
         self.server.calls.append((self.command, self.path, json.loads(body) if body else None, self.headers.get("X-Api-Key")))
         self.send_response(self.server.code)
         self.end_headers()
-        self.wfile.write(b'{"ok":true}')
+        payload = {"ok":True, "results":[]} if "projects-lite/" in self.path else {"ok":True}
+        self.wfile.write(json.dumps(payload).encode())
 
     do_GET = do_POST = do_PATCH = reply
 
@@ -42,7 +43,7 @@ class CliTests(unittest.TestCase):
 
     def test_commands(self):
         cases = [
-            (["project", "list"], "GET", "projects-lite/", None),
+            (["project", "list"], "GET", "projects-lite/?per_page=100&include_archived=false", None),
             (["work-item", "list"], "GET", "work-items/", None),
             (["work-item", "list", "--project", "p"], "GET", "projects/p/work-items/", None),
             (["work-item", "get", "--project", "p", "--id", "i"], "GET", "projects/p/work-items/i/", None),
@@ -53,7 +54,7 @@ class CliTests(unittest.TestCase):
             with self.subTest(args=args):
                 result = self.cli(*args)
                 self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertEqual(json.loads(result.stdout), {"ok":True})
+                self.assertTrue(json.loads(result.stdout)["ok"])
                 self.assertEqual(self.server.calls[-1], (method, PREFIX + path, body, "test"))
 
     def test_error(self):

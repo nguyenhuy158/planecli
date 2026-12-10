@@ -259,5 +259,484 @@
       ],
       "optional": []
     }
+  },
+  "project": {
+    "list": {
+      "required": [],
+      "optional": [
+        "cursor",
+        "per_page",
+        "order_by"
+      ]
+    },
+    "retrieve": {
+      "required": [
+        "project_id"
+      ],
+      "optional": []
+    },
+    "create": {
+      "required": [
+        "name",
+        "identifier"
+      ],
+      "optional": [
+        "description",
+        "description_html",
+        "project_lead",
+        "default_assignee",
+        "emoji",
+        "cover_image",
+        "timezone",
+        "archive_in",
+        "close_in",
+        "external_source",
+        "external_id"
+      ]
+    },
+    "update": {
+      "required": [
+        "project_id"
+      ],
+      "optional": [
+        "name",
+        "description",
+        "description_html",
+        "identifier",
+        "project_lead",
+        "default_assignee",
+        "emoji",
+        "cover_image",
+        "network",
+        "timezone",
+        "archive_in",
+        "close_in",
+        "default_state",
+        "estimate",
+        "is_time_tracking_enabled",
+        "external_source",
+        "external_id"
+      ]
+    },
+    "delete": {
+      "required": [
+        "project_id"
+      ],
+      "optional": []
+    },
+    "archive": {
+      "required": [
+        "project_id"
+      ],
+      "optional": []
+    },
+    "unarchive": {
+      "required": [
+        "project_id"
+      ],
+      "optional": []
+    },
+    "worklog_summary": {
+      "required": [
+        "project_id"
+      ],
+      "optional": []
+    },
+    "get_features": {
+      "required": [
+        "project_id"
+      ],
+      "optional": []
+    },
+    "update_features": {
+      "required": [
+        "project_id"
+      ],
+      "optional": [
+        "modules",
+        "cycles",
+        "views",
+        "pages",
+        "intakes",
+        "workitem_types",
+        "epics",
+        "parallel_cycles",
+        "project_updates",
+        "workflows"
+      ]
+    }
+  },
+  "release": {
+    "list": {
+      "required": [],
+      "optional": [
+        "cursor",
+        "per_page"
+      ]
+    },
+    "retrieve": {
+      "required": [
+        "release_id"
+      ],
+      "optional": []
+    },
+    "create": {
+      "required": [
+        "name"
+      ],
+      "optional": [
+        "description_html",
+        "status",
+        "release_date",
+        "target_date",
+        "tag_id",
+        "lead_id",
+        "is_prerelease",
+        "external_source",
+        "external_id"
+      ]
+    },
+    "update": {
+      "required": [
+        "release_id"
+      ],
+      "optional": [
+        "name",
+        "description_html",
+        "status",
+        "release_date",
+        "target_date",
+        "tag_id",
+        "lead_id",
+        "is_prerelease"
+      ]
+    },
+    "delete": {
+      "required": [
+        "release_id"
+      ],
+      "optional": []
+    },
+    "get_changelog": {
+      "required": [
+        "release_id"
+      ],
+      "optional": []
+    },
+    "update_changelog": {
+      "required": [
+        "release_id"
+      ],
+      "optional": [
+        "description_html",
+        "description_stripped"
+      ]
+    },
+    "list_workitems": {
+      "required": [
+        "release_id"
+      ],
+      "optional": [
+        "cursor",
+        "per_page"
+      ]
+    },
+    "manage_workitems": {
+      "required": [
+        "release_id"
+      ],
+      "optional": [
+        "add_ids",
+        "remove_ids"
+      ]
+    }
+  },
+  "release_tag": {
+    "list": {
+      "required": [],
+      "optional": [
+        "cursor",
+        "per_page"
+      ]
+    },
+    "retrieve": {
+      "required": [
+        "tag_id"
+      ],
+      "optional": []
+    },
+    "create": {
+      "required": [
+        "version"
+      ],
+      "optional": [
+        "description",
+        "commit_hash",
+        "git_tag"
+      ]
+    },
+    "update": {
+      "required": [
+        "tag_id"
+      ],
+      "optional": [
+        "version",
+        "description",
+        "commit_hash",
+        "git_tag"
+      ]
+    },
+    "delete": {
+      "required": [
+        "tag_id"
+      ],
+      "optional": []
+    }
+  },
+  "release_label": {
+    "list": {
+      "required": [],
+      "optional": [
+        "release_id",
+        "cursor",
+        "per_page"
+      ]
+    },
+    "create": {
+      "required": [
+        "name"
+      ],
+      "optional": [
+        "color",
+        "sort_order"
+      ]
+    },
+    "update": {
+      "required": [
+        "label_id"
+      ],
+      "optional": [
+        "name",
+        "color",
+        "sort_order"
+      ]
+    },
+    "delete": {
+      "required": [
+        "label_id"
+      ],
+      "optional": []
+    },
+    "attach": {
+      "required": [
+        "release_id",
+        "label_ids"
+      ],
+      "optional": []
+    },
+    "detach": {
+      "required": [
+        "release_id",
+        "label_ids"
+      ],
+      "optional": []
+    }
+  },
+  "customer": {
+    "list": {
+      "required": [],
+      "optional": [
+        "query",
+        "cursor",
+        "per_page"
+      ]
+    },
+    "retrieve": {
+      "required": [
+        "customer_id"
+      ],
+      "optional": []
+    },
+    "create": {
+      "required": [
+        "name"
+      ],
+      "optional": [
+        "description_html",
+        "email",
+        "website_url",
+        "domain",
+        "employees",
+        "stage",
+        "contract_status",
+        "revenue",
+        "external_source",
+        "external_id"
+      ]
+    },
+    "update": {
+      "required": [
+        "customer_id"
+      ],
+      "optional": [
+        "name",
+        "description_html",
+        "email",
+        "website_url",
+        "domain",
+        "employees",
+        "stage",
+        "contract_status",
+        "revenue",
+        "external_source",
+        "external_id"
+      ]
+    },
+    "delete": {
+      "required": [],
+      "optional": [
+        "customer_id",
+        "external_source",
+        "external_id"
+      ]
+    },
+    "list_workitems": {
+      "required": [
+        "customer_id"
+      ],
+      "optional": [
+        "customer_request_id",
+        "search"
+      ]
+    },
+    "manage_workitems": {
+      "required": [
+        "customer_id"
+      ],
+      "optional": [
+        "link_ids",
+        "unlink_ids",
+        "customer_request_id"
+      ]
+    }
+  },
+  "customer_request": {
+    "list": {
+      "required": [
+        "customer_id"
+      ],
+      "optional": [
+        "query",
+        "cursor",
+        "per_page"
+      ]
+    },
+    "retrieve": {
+      "required": [
+        "customer_id",
+        "request_id"
+      ],
+      "optional": []
+    },
+    "create": {
+      "required": [
+        "customer_id",
+        "name"
+      ],
+      "optional": [
+        "description_html",
+        "link",
+        "workitem_ids"
+      ]
+    },
+    "update": {
+      "required": [
+        "customer_id",
+        "request_id"
+      ],
+      "optional": [
+        "name",
+        "description_html",
+        "link"
+      ]
+    },
+    "delete": {
+      "required": [
+        "customer_id",
+        "request_id"
+      ],
+      "optional": []
+    }
+  },
+  "customer_property": {
+    "list": {
+      "required": [],
+      "optional": [
+        "cursor",
+        "per_page"
+      ]
+    },
+    "retrieve": {
+      "required": [
+        "property_id"
+      ],
+      "optional": []
+    },
+    "create": {
+      "required": [
+        "display_name",
+        "property_type"
+      ],
+      "optional": [
+        "relation_type",
+        "description",
+        "is_required",
+        "is_multi",
+        "is_active",
+        "default_value",
+        "options",
+        "display_format",
+        "external_source",
+        "external_id"
+      ]
+    },
+    "update": {
+      "required": [
+        "property_id"
+      ],
+      "optional": [
+        "display_name",
+        "relation_type",
+        "description",
+        "is_required",
+        "is_multi",
+        "is_active",
+        "default_value",
+        "options",
+        "external_source",
+        "external_id"
+      ]
+    },
+    "delete": {
+      "required": [
+        "property_id"
+      ],
+      "optional": []
+    },
+    "get_values": {
+      "required": [
+        "customer_id"
+      ],
+      "optional": [
+        "property_id"
+      ]
+    },
+    "set_values": {
+      "required": [
+        "customer_id",
+        "values"
+      ],
+      "optional": []
+    }
   }
 }
