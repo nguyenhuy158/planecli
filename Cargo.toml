@@ -1,6 +1,6 @@
 [package]
 name = "planecli"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2024"
 description = "Use Plane from your terminal."
 
@@ -11,8 +11,12 @@ clap = { version = "4", features = ["derive", "string"] }
 html5gum = { version = "0.8", default-features = false }
 hyper-util = { version = "0.1.22", features = ["client-proxy"] }
 ipnet = "2"
+keyring = { version = "3", features = ["apple-native", "windows-native", "sync-secret-service", "crypto-rust", "vendored"] }
 mime_guess = "2"
 regex = "1"
 reqwest = { version = "0.12", default-features = false, features = ["blocking", "multipart", "json", "rustls-tls-native-roots"] }
+rpassword = "7.5.5"
+serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1"
+tempfile = "3.27.0"
 uuid = { version = "1", features = ["v4"] }
