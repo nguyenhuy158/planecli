@@ -1,12 +1,8 @@
 use crate::core::{Plane, Result, Task};
 use reqwest::{Method, Url, blocking::Client, header::HeaderValue, redirect::Policy};
 use serde_json::{Value, json};
-use std::{env, time::Duration};
+use std::time::Duration;
 
-const API_KEY: &str = "PLANE_API_KEY";
-const BASE_URL: &str = "PLANE_BASE_URL";
-pub const WORKSPACE: &str = "PLANE_WORKSPACE_SLUG";
-const CLOUD: &str = "https://api.plane.so";
 const AUTH_HEADER: &str = "X-Api-Key";
 const API_PATH: [&str; 3] = ["api", "v1", "workspaces"];
 const V2_PATH: [&str; 3] = ["api", "v2", "workspaces"];
@@ -24,13 +20,6 @@ pub struct PlaneHttp {
     key: HeaderValue,
 }
 
-fn required(name: &str) -> Result<String> {
-    env::var(name)
-        .ok()
-        .filter(|v| !v.trim().is_empty())
-        .ok_or_else(|| format!("Set {name}.").into())
-}
-
 fn append(url: &mut Url, parts: &[&str]) -> Result<()> {
     if parts.iter().any(|part| matches!(*part, "" | "." | "..")) {
         return Err("Enter a valid path or ID.".into());
@@ -44,8 +33,8 @@ fn append(url: &mut Url, parts: &[&str]) -> Result<()> {
 }
 
 impl PlaneHttp {
-    pub fn from_env() -> Result<Self> {
-        let mut workspace = Url::parse(&env::var(BASE_URL).unwrap_or_else(|_| CLOUD.into()))?;
+    pub fn base_url(base: &str) -> Result<Url> {
+        let workspace = Url::parse(base)?;
         if !matches!(workspace.scheme(), "http" | "https")
             || !workspace.username().is_empty()
             || workspace.password().is_some()
@@ -54,15 +43,19 @@ impl PlaneHttp {
         {
             return Err("Use a Plane base URL with no login, query, or fragment.".into());
         }
+        Ok(workspace)
+    }
+
+    pub fn new(base: &str, slug: &str, token: &str) -> Result<Self> {
+        let mut workspace = Self::base_url(base)?;
         let mut me = workspace.clone();
         append(&mut me, &ME_PATH)?;
         let mut workspace_v2 = workspace.clone();
-        let slug = required(WORKSPACE)?;
         append(&mut workspace_v2, &V2_PATH)?;
-        append(&mut workspace_v2, &[&slug])?;
+        append(&mut workspace_v2, &[slug])?;
         append(&mut workspace, &API_PATH)?;
-        append(&mut workspace, &[&slug])?;
-        let mut key = HeaderValue::from_str(&required(API_KEY)?)?;
+        append(&mut workspace, &[slug])?;
+        let mut key = HeaderValue::from_str(token)?;
         key.set_sensitive(true);
         let client = Client::builder()
             .redirect(Policy::none())

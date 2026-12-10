@@ -14,13 +14,13 @@ Use Plane from your terminal. List projects, find a task, or create a work item.
 Choose [mise, Homebrew, or Cargo](https://nguyenhuy158.github.io/planecli/install.html). With Cargo, run:
 
 ```sh
-cargo install --locked --git https://github.com/nguyenhuy158/planecli --tag v0.3.0
+cargo install --locked --git https://github.com/nguyenhuy158/planecli --tag v0.4.0
 planecli --help
 ```
 
 ## Use
 
-Set `PLANE_API_KEY` to your API key and `PLANE_WORKSPACE_SLUG` to your workspace name in the URL. For your own Plane server, also set `PLANE_BASE_URL`.
+Run `planecli login` once to connect your workspace. [Sign in to Plane](docs/quick-start.md).
 
 ```sh
 planecli project list

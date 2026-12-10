@@ -3,6 +3,7 @@ mod catalog;
 mod cli;
 mod collection;
 mod comment;
+mod config;
 mod core;
 mod customer;
 mod customer_property;
@@ -35,6 +36,18 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Resource {
+    #[command(about = "Sign in with a Plane personal access token.")]
+    Login {
+        #[arg(long, help = "Workspace slug from your Plane URL")]
+        workspace: Option<String>,
+        #[arg(long, help = "Plane API URL for a self-hosted server")]
+        base_url: Option<String>,
+        #[arg(
+            long,
+            help = "Read PLANE_API_KEY from the environment and skip keyring storage"
+        )]
+        use_env_key: bool,
+    },
     #[command(about = "Show the user for your Plane API key.")]
     Whoami,
     #[command(about = "Check your setup and read access to the workspace.")]
@@ -88,20 +101,28 @@ fn run() -> Result<()> {
         let result = if name == resource::REFERENCE {
             resource::reference(&fields)?
         } else if name == resource::WORKSPACE && action == resource::RETRIEVE {
-            resource::workspace_info(std::env::var(http::WORKSPACE).unwrap_or_default())
+            resource::workspace_info(config::Config::load()?.workspace)
         } else {
-            resource::execute(&http::PlaneHttp::from_env()?, &name, &action, fields)?
+            resource::execute(&config::Config::load()?.client()?, &name, &action, fields)?
         };
         println!("{}", serde_json::to_string_pretty(&result)?);
         return Ok(());
     }
     let command = Cli::from_arg_matches(&matches)?.resource;
-    let plane = http::PlaneHttp::from_env()?;
     let result = match command {
-        Resource::Whoami => member::run(&plane, member::ME, Default::default())?,
-        Resource::Doctor => project::check_workspace(&plane)?,
+        Resource::Login {
+            workspace,
+            base_url,
+            use_env_key,
+        } => return config::login(workspace, base_url, use_env_key),
+        Resource::Whoami => member::run(
+            &config::Config::load()?.client()?,
+            member::ME,
+            Default::default(),
+        )?,
+        Resource::Doctor => project::check_workspace(&config::Config::load()?.client()?)?,
         Resource::WorkItem(item) => execute(
-            &plane,
+            &config::Config::load()?.client()?,
             match item {
                 Item::List { project } => Task::ListItems { project },
                 Item::Get { project, id } => Task::ReadItem { project, id },

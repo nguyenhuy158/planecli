@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 from threading import Thread
 import unittest
+from tempfile import TemporaryDirectory
 
 
 BINARY = Path(__file__).resolve().parents[1] / "target/debug/planecli"
@@ -71,6 +72,25 @@ class CliTests(unittest.TestCase):
             result = self.cli(command)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("403", result.stderr)
+
+    def test_login(self):
+        with TemporaryDirectory() as root:
+            env = dict(os.environ, XDG_CONFIG_HOME=root, PLANE_API_KEY="fixture-key")
+            env.pop("PLANE_BASE_URL", None)
+            env.pop("PLANE_WORKSPACE_SLUG", None)
+            base = f"http://127.0.0.1:{self.server.server_port}"
+            login = [BINARY, "login", "--base-url", base, "--workspace", "demo", "--use-env-key"]
+            path = Path(root, "planecli", "config.json")
+            result = subprocess.run(login, env=env, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads(path.read_text()), {"workspace": "demo", "base_url": base})
+            self.assertNotIn("fixture-key", result.stdout + result.stderr)
+            subprocess.run([BINARY, "doctor"], env=env, capture_output=True, check=True)
+            self.assertTrue(self.server.calls[-1][1].startswith(PREFIX))
+            self.server.code = 401
+            result = subprocess.run([*login[:5], "other", *login[6:]], env=env, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(json.loads(path.read_text())["workspace"], "demo")
 
     def test_error(self):
         self.server.code = 403
