@@ -58,15 +58,20 @@ fn views(plane: &impl PlaneApi, path: &[&str]) -> Result<Value> {
         if let Some(marker) = &page {
             query.push(Clone::clone(marker));
         }
-        let mut response = plane.call_v2(Verb::Get, path, &query, None).map_err(|mut error| {
-            if page.is_none()
-                && let Some(api) = error.downcast_mut::<crate::core::ApiError>()
-                && api.status == reqwest::StatusCode::NOT_FOUND.as_u16()
+        let mut response = match plane.call_v2(Verb::Get, path, &query, None) {
+            Ok(response) => response,
+            Err(error)
+                if page.is_none()
+                    && error
+                        .downcast_ref::<crate::core::ApiError>()
+                        .is_some_and(|api| {
+                            api.status == reqwest::StatusCode::NOT_FOUND.as_u16()
+                        }) =>
             {
-                api.message.push_str(" Check the workspace or project. If your server does not offer the v2 saved views API, use planecli view list --web-url to get the browser link.");
+                return plane.web_views(path);
             }
-            error
-        })?;
+            Err(error) => return Err(error),
+        };
         rows.append(
             response[DATA]
                 .as_array_mut()

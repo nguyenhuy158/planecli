@@ -1,13 +1,13 @@
 # Install planecli
 
-Choose one way to install v0.6.0. All three build the CLI from the same release.
+Choose one way to install v0.7.0. All three build the CLI from the same release.
 
 ## mise
 
 With mise and Rust installed, run this in your project. It saves the tool in your mise config.
 
 ```sh
-mise use 'cargo:https://github.com/nguyenhuy158/planecli@tag:v0.6.0'
+mise use 'cargo:https://github.com/nguyenhuy158/planecli@tag:v0.7.0'
 mise exec -- planecli --version
 ```
 
@@ -26,7 +26,7 @@ planecli --version
 Install [Rust](https://rustup.rs/) and run:
 
 ```sh
-cargo install --locked --git https://github.com/nguyenhuy158/planecli --tag v0.6.0
+cargo install --locked --git https://github.com/nguyenhuy158/planecli --tag v0.7.0
 planecli --version
 ```
 

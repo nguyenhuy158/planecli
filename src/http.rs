@@ -16,11 +16,12 @@ pub struct PlaneHttp {
     client: Client,
     workspace: Url,
     workspace_v2: Url,
+    app_workspace: Url,
     me: Url,
     key: HeaderValue,
 }
 
-fn append(url: &mut Url, parts: &[&str]) -> Result<()> {
+pub(crate) fn append(url: &mut Url, parts: &[&str]) -> Result<()> {
     if parts.iter().any(|part| matches!(*part, "" | "." | "..")) {
         return Err("Enter a valid path or ID.".into());
     }
@@ -65,6 +66,9 @@ impl PlaneHttp {
 
     pub fn new(base: &str, slug: &str, token: &str) -> Result<Self> {
         let mut workspace = Self::base_url(base)?;
+        let mut app_workspace = workspace.clone();
+        append(&mut app_workspace, &crate::web::APP_PATH)?;
+        append(&mut app_workspace, &[slug])?;
         let mut me = workspace.clone();
         append(&mut me, &ME_PATH)?;
         let mut workspace_v2 = workspace.clone();
@@ -82,6 +86,7 @@ impl PlaneHttp {
             client,
             workspace,
             workspace_v2,
+            app_workspace,
             me,
             key,
         })
@@ -160,6 +165,9 @@ impl crate::resource::PlaneApi for PlaneHttp {
             .error_for_status()
             .map_err(|e| e.without_url())?;
         crate::file_http::bounded(response, limit)
+    }
+    fn web_views(&self, path: &[&str]) -> Result<Value> {
+        crate::web::list(&self.client, &self.app_workspace, path)
     }
     fn current_user(&self) -> Result<Value> {
         self.send(Method::GET, self.me.clone(), None)
