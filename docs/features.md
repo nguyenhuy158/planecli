@@ -1,35 +1,10 @@
 # Feature checklist
 
-**214 of 233 actions passed (91.8%). 19 to go.**
+**233 of 233 actions passed (100.0%). 0 to go.**
 
 A checked box means the Rust command passed a local test against Plane MCP. The test checks the API calls and the result. An empty box means the action still needs a passing test.
 
-This list covers the development branch. [See releases](https://github.com/nguyenhuy158/planecli/releases) for the version you can install. [Run the tests](test.md) to update this list.
-
-## workitem-attachment (0/5)
-
-- [ ] `planecli workitem-attachment list`
-- [ ] `planecli workitem-attachment read`
-- [ ] `planecli workitem-attachment download-url`
-- [ ] `planecli workitem-attachment upload-from-url`
-- [ ] `planecli workitem-attachment delete`
-
-## workitem-property (0/14)
-
-- [ ] `planecli workitem-property list`
-- [ ] `planecli workitem-property retrieve`
-- [ ] `planecli workitem-property create`
-- [ ] `planecli workitem-property update`
-- [ ] `planecli workitem-property delete`
-- [ ] `planecli workitem-property manage-type-properties`
-- [ ] `planecli workitem-property list-options`
-- [ ] `planecli workitem-property retrieve-option`
-- [ ] `planecli workitem-property create-option`
-- [ ] `planecli workitem-property update-option`
-- [ ] `planecli workitem-property delete-option`
-- [ ] `planecli workitem-property get-value`
-- [ ] `planecli workitem-property set-value`
-- [ ] `planecli workitem-property delete-value`
+[See releases](https://github.com/nguyenhuy158/planecli/releases) for the version you can install. [Run the tests](test.md) to update this list.
 
 ## collection (13/13)
 
@@ -291,6 +266,14 @@ This list covers the development branch. [See releases](https://github.com/nguye
 - [x] `planecli workitem-activity list`
 - [x] `planecli workitem-activity retrieve`
 
+## workitem-attachment (5/5)
+
+- [x] `planecli workitem-attachment list`
+- [x] `planecli workitem-attachment read`
+- [x] `planecli workitem-attachment download-url`
+- [x] `planecli workitem-attachment upload-from-url`
+- [x] `planecli workitem-attachment delete`
+
 ## workitem-comment (5/5)
 
 - [x] `planecli workitem-comment list`
@@ -306,6 +289,23 @@ This list covers the development branch. [See releases](https://github.com/nguye
 - [x] `planecli workitem-link create`
 - [x] `planecli workitem-link update`
 - [x] `planecli workitem-link delete`
+
+## workitem-property (14/14)
+
+- [x] `planecli workitem-property list`
+- [x] `planecli workitem-property retrieve`
+- [x] `planecli workitem-property create`
+- [x] `planecli workitem-property update`
+- [x] `planecli workitem-property delete`
+- [x] `planecli workitem-property manage-type-properties`
+- [x] `planecli workitem-property list-options`
+- [x] `planecli workitem-property retrieve-option`
+- [x] `planecli workitem-property create-option`
+- [x] `planecli workitem-property update-option`
+- [x] `planecli workitem-property delete-option`
+- [x] `planecli workitem-property get-value`
+- [x] `planecli workitem-property set-value`
+- [x] `planecli workitem-property delete-value`
 
 ## workitem-relation (7/7)
 

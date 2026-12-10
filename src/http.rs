@@ -111,8 +111,37 @@ impl Plane for PlaneHttp {
 }
 
 impl crate::resource::PlaneApi for PlaneHttp {
+    fn source(&self, url: &str, limit: u64) -> Result<(Vec<u8>, String, String)> {
+        crate::file_http::source(url, limit)
+    }
+    fn upload(
+        &self,
+        url: &str,
+        fields: &Value,
+        name: &str,
+        mime: &str,
+        bytes: Vec<u8>,
+    ) -> Result<()> {
+        crate::file_http::upload(url, fields, name, mime, bytes)
+    }
+    fn storage_url(&self, path: &[&str]) -> Result<String> {
+        let mut url = self.workspace.clone();
+        append(&mut url, path)?;
+        let response = self.client.get(url).header(AUTH_HEADER, &self.key).send()?;
+        if response.status().is_redirection() {
+            return Ok(response
+                .headers()
+                .get(reqwest::header::LOCATION)
+                .ok_or("Plane returned no download URL.")?
+                .to_str()?
+                .to_owned());
+        }
+        if !response.status().is_success() {
+            return Err(format!("Plane returned HTTP {}.", response.status()).into());
+        }
+        Ok(response.json()?)
+    }
     fn download(&self, url: &str, limit: u64) -> Result<Vec<u8>> {
-        use std::io::Read;
         let client = Client::builder().timeout(TIMEOUT).build()?;
         let response = client
             .get(url)
@@ -120,12 +149,7 @@ impl crate::resource::PlaneApi for PlaneHttp {
             .map_err(|e| e.without_url())?
             .error_for_status()
             .map_err(|e| e.without_url())?;
-        let mut data = Vec::new();
-        response.take(limit + 1).read_to_end(&mut data)?;
-        if data.len() as u64 > limit {
-            return Err("The file is too large.".into());
-        }
-        Ok(data)
+        crate::file_http::bounded(response, limit)
     }
     fn current_user(&self) -> Result<Value> {
         self.send(Method::GET, self.me.clone(), None)

@@ -75,6 +75,16 @@ impl Verb {
 }
 
 pub trait PlaneApi {
+    fn source(&self, url: &str, limit: u64) -> Result<(Vec<u8>, String, String)>;
+    fn upload(
+        &self,
+        url: &str,
+        fields: &Value,
+        name: &str,
+        mime: &str,
+        bytes: Vec<u8>,
+    ) -> Result<()>;
+    fn storage_url(&self, path: &[&str]) -> Result<String>;
     fn download(&self, url: &str, limit: u64) -> Result<Vec<u8>>;
     fn current_user(&self) -> Result<Value>;
     fn call(
@@ -129,6 +139,12 @@ pub fn execute(
     }
     if crate::catalog::handles(name) {
         return crate::catalog::run(plane, name, action, args);
+    }
+    if name == crate::attachment::RESOURCE {
+        return crate::attachment::run(plane, action, args);
+    }
+    if name == crate::property::RESOURCE {
+        return crate::property::run(plane, action, args);
     }
     if name == crate::page::RESOURCE {
         return crate::page::run(plane, action, args);

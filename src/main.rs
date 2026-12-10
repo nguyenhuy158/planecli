@@ -1,3 +1,4 @@
+mod attachment;
 mod catalog;
 mod cli;
 mod collection;
@@ -6,6 +7,7 @@ mod core;
 mod customer;
 mod customer_property;
 mod dashboard;
+mod file_http;
 mod group;
 mod http;
 mod initiative;
@@ -13,6 +15,7 @@ mod member;
 mod page;
 mod planning;
 mod project;
+mod property;
 mod relation;
 mod release;
 mod resource;
@@ -71,9 +74,21 @@ enum Item {
 fn run() -> Result<()> {
     let matches = cli::commands(Cli::command()).get_matches();
     if let Some((name, sub)) = matches.subcommand()
-        && let Some(result) = cli::run(name, sub)
+        && let Some(request) = cli::parse(name, sub)
     {
-        println!("{}", serde_json::to_string_pretty(&result?)?);
+        let cli::Request {
+            name,
+            action,
+            fields,
+        } = request;
+        let result = if name == resource::REFERENCE {
+            resource::reference(&fields)?
+        } else if name == resource::WORKSPACE && action == resource::RETRIEVE {
+            resource::workspace_info(std::env::var(http::WORKSPACE).unwrap_or_default())
+        } else {
+            resource::execute(&http::PlaneHttp::from_env()?, &name, &action, fields)?
+        };
+        println!("{}", serde_json::to_string_pretty(&result)?);
         return Ok(());
     }
     let task = match Cli::from_arg_matches(&matches)?.resource {

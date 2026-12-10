@@ -2087,5 +2087,211 @@
         "remove_ids"
       ]
     }
+  },
+  "workitem_property": {
+    "list": {
+      "required": [],
+      "optional": [
+        "project_id",
+        "workitem_type_id",
+        "cursor",
+        "per_page"
+      ]
+    },
+    "retrieve": {
+      "required": [
+        "workitem_property_id"
+      ],
+      "optional": [
+        "project_id",
+        "workitem_type_id"
+      ]
+    },
+    "create": {
+      "required": [
+        "display_name",
+        "property_type"
+      ],
+      "optional": [
+        "project_id",
+        "workitem_type_id",
+        "description",
+        "relation_type",
+        "is_required",
+        "is_multi",
+        "is_active",
+        "default_value",
+        "options",
+        "display_format",
+        "external_source",
+        "external_id"
+      ]
+    },
+    "update": {
+      "required": [
+        "workitem_property_id"
+      ],
+      "optional": [
+        "project_id",
+        "workitem_type_id",
+        "display_name",
+        "property_type",
+        "description",
+        "relation_type",
+        "is_required",
+        "is_multi",
+        "is_active",
+        "default_value",
+        "display_format",
+        "external_source",
+        "external_id"
+      ]
+    },
+    "delete": {
+      "required": [
+        "workitem_property_id"
+      ],
+      "optional": [
+        "project_id",
+        "workitem_type_id"
+      ]
+    },
+    "manage_type_properties": {
+      "required": [
+        "workitem_type_id"
+      ],
+      "optional": [
+        "project_id",
+        "attach_ids",
+        "detach_ids"
+      ]
+    },
+    "list_options": {
+      "required": [
+        "property_id"
+      ],
+      "optional": [
+        "project_id"
+      ]
+    },
+    "retrieve_option": {
+      "required": [
+        "property_id",
+        "option_id"
+      ],
+      "optional": [
+        "project_id"
+      ]
+    },
+    "create_option": {
+      "required": [
+        "property_id",
+        "name"
+      ],
+      "optional": [
+        "project_id",
+        "description",
+        "color",
+        "is_default",
+        "external_source",
+        "external_id"
+      ]
+    },
+    "update_option": {
+      "required": [
+        "property_id",
+        "option_id"
+      ],
+      "optional": [
+        "project_id",
+        "name",
+        "description",
+        "color",
+        "is_default",
+        "external_source",
+        "external_id"
+      ]
+    },
+    "delete_option": {
+      "required": [
+        "property_id",
+        "option_id"
+      ],
+      "optional": [
+        "project_id"
+      ]
+    },
+    "get_value": {
+      "required": [
+        "project_id",
+        "workitem_id",
+        "property_id"
+      ],
+      "optional": []
+    },
+    "set_value": {
+      "required": [
+        "project_id",
+        "workitem_id",
+        "property_id"
+      ],
+      "optional": [
+        "value",
+        "description_html",
+        "external_source",
+        "external_id"
+      ]
+    },
+    "delete_value": {
+      "required": [
+        "project_id",
+        "workitem_id",
+        "property_id"
+      ],
+      "optional": []
+    }
+  },
+  "workitem_attachment": {
+    "list": {
+      "required": [
+        "project_id",
+        "workitem_id"
+      ],
+      "optional": []
+    },
+    "read": {
+      "required": [
+        "project_id",
+        "workitem_id",
+        "attachment_id"
+      ],
+      "optional": []
+    },
+    "download_url": {
+      "required": [
+        "project_id",
+        "workitem_id",
+        "attachment_id"
+      ],
+      "optional": []
+    },
+    "upload_from_url": {
+      "required": [
+        "project_id",
+        "workitem_id",
+        "url"
+      ],
+      "optional": [
+        "name"
+      ]
+    },
+    "delete": {
+      "required": [
+        "project_id",
+        "workitem_id",
+        "attachment_id"
+      ],
+      "optional": []
+    }
   }
 }

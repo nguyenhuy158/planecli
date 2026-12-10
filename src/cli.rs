@@ -1,7 +1,12 @@
-use crate::core::Result;
 use crate::resource::*;
 use clap::{Arg, ArgMatches, Command};
-use serde_json::Value;
+use std::collections::BTreeMap;
+const ORDER_BY: &str = "order_by";
+pub struct Request {
+    pub name: String,
+    pub action: String,
+    pub fields: BTreeMap<String, String>,
+}
 pub fn commands(mut root: Command) -> Command {
     for (name, actions) in RESOURCES.as_object().unwrap() {
         let mut resource = Command::new(name.replace('_', "-")).subcommand_required(true);
@@ -12,7 +17,9 @@ pub fn commands(mut root: Command) -> Command {
                     cmd = cmd.arg(
                         Arg::new(field.to_owned())
                             .long(field.replace('_', "-"))
-                            .required(group == REQUIRED),
+                            .required(group == REQUIRED)
+                            .allow_negative_numbers(true)
+                            .allow_hyphen_values(field == ORDER_BY),
                     );
                 }
             }
@@ -23,7 +30,7 @@ pub fn commands(mut root: Command) -> Command {
     root
 }
 
-pub fn run(name: &str, matches: &ArgMatches) -> Option<Result<Value>> {
+pub fn parse(name: &str, matches: &ArgMatches) -> Option<Request> {
     let key = name.replace('-', "_");
     let name = key.as_str();
     let actions = RESOURCES.get(name)?;
@@ -37,15 +44,9 @@ pub fn run(name: &str, matches: &ArgMatches) -> Option<Result<Value>> {
                 .map(|value| (key.to_owned(), value.clone()))
         })
         .collect();
-    if name == REFERENCE {
-        return Some(reference(&fields));
-    }
-    if name == WORKSPACE && action == RETRIEVE {
-        return Some(Ok(workspace_info(
-            std::env::var(crate::http::WORKSPACE).unwrap_or_default(),
-        )));
-    }
-    Some(
-        crate::http::PlaneHttp::from_env().and_then(|plane| execute(&plane, name, &action, fields)),
-    )
+    Some(Request {
+        name: key,
+        action,
+        fields,
+    })
 }

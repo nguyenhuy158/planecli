@@ -4,6 +4,8 @@ import re
 import sys
 import subprocess
 import unittest
+from email.parser import BytesParser
+from email.policy import default as email_policy
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from threading import Thread
@@ -20,15 +22,27 @@ class Handler(BaseHTTPRequestHandler):
     def handle_call(self):
         url = urlsplit(self.path)
         size = int(self.headers.get("Content-Length", 0))
-        data = json.loads(self.rfile.read(size)) if size else None
+        body = self.rfile.read(size)
+        if self.headers.get_content_type() == "multipart/form-data":
+            header = f"Content-Type: {self.headers['Content-Type']}\r\n\r\n".encode()
+            parts = BytesParser(policy=email_policy).parsebytes(header + body)
+            data = [(part.get_param("name",header="content-disposition"),part.get_filename(),part.get_payload(decode=True)) for part in parts.iter_parts()]
+        else:
+            data = json.loads(body) if body else None
         self.server.calls.append((self.command, url.path, dict(parse_qsl(url.query)), data, self.headers.get("X-Api-Key")))
         response = self.server.response
-        status, response = response if isinstance(response, tuple) else (200, response)
-        self.send_response(status)
-        self.send_header("Content-Type", "application/json")
-        self.end_headers()
         if callable(response):
             response = response(url)
+        headers = {}
+        if isinstance(response, tuple) and len(response)==3:
+            status, response, headers = response
+        else:
+            status, response = response if isinstance(response, tuple) else (200, response)
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        for key,value in headers.items():
+            self.send_header(key,value)
+        self.end_headers()
         self.wfile.write(response if isinstance(response, bytes) else json.dumps(response).encode())
 
     do_GET = do_PUT = do_POST = do_PATCH = do_DELETE = handle_call
@@ -47,11 +61,17 @@ class PortTests(unittest.TestCase):
         from plane_mcp.tools.registry import RESOURCES
 
         specs = json.loads((BINARY.parents[2] / "src/resources.json").read_text())
-        expected = {(mod.NAME, action.name) for mod in RESOURCES if mod.NAME in specs for action in mod.ACTIONS}
-        missing = expected - cls.checked
-        if missing:
-            raise AssertionError(f"Actions without a passing comparison: {sorted(missing)}")
-        print(f"{len(expected)} actions matched Plane MCP.")
+        source = json.loads((BINARY.parents[2] / "tests/upstream-actions.json").read_text())
+        upstream = {(mod.NAME, action.name) for mod in RESOURCES for action in mod.ACTIONS}
+        listed = {(name, action) for name, actions in source.items() for action in actions}
+        if listed != upstream:
+            raise AssertionError(f"Upstream action list changed: {listed ^ upstream}")
+        commands = {(name, action) for name, actions in specs.items() for action in actions}
+        if commands != upstream:
+            raise AssertionError(f"CLI action list differs from Plane MCP: {commands ^ upstream}")
+        if cls.checked != upstream:
+            raise AssertionError(f"Actions without a passing comparison: {upstream - cls.checked}")
+        print(f"{len(cls.checked)} actions matched Plane MCP.")
 
     def check(self, name, action, args, response):
         tool = self.tools[name]
@@ -141,7 +161,7 @@ class PortTests(unittest.TestCase):
                 return dict(asset_id="a",asset_name="file.png",asset_url=f"http://127.0.0.1:{self.server.server_port}/blob")
             return b"image bytes"
         for action,args,response in [
-            ("list",{}, {**PAGE,"results":[row]}),
+            ("list",{"order_by":"-created_at"}, {**PAGE,"results":[row]}),
             ("list_archived",{**project,"fields":"state,id"},{**PAGE,"results":[row]}),
             ("list",{**project,"pql":"bad"},(400,{"message":"bad filter"})),
             ("retrieve",{**target,"expand":"assignees"},{**row,"assignees":[dict(id="one")]}),
@@ -204,6 +224,68 @@ class PortTests(unittest.TestCase):
         ]:
             with self.subTest(action=action):
                 self.check("initiative",action,args,lambda url: {"initiatives":True} if url.path.endswith("/features/") else data)
+
+    def test_workitem_properties(self):
+        name = "workitem_property"
+        prop = dict(id="k",display_name="Text",property_type="TEXT",options=[{"name":"One"}])
+        option = dict(name="One")
+        target = dict(workitem_property_id="k")
+        field = dict(property_id="k")
+        item = dict(**field,project_id="p",workitem_id="i")
+        value = dict(id="v",property_id="k",issue_id="i",value=False)
+        for scope in ({},{"project_id":"p"},{"project_id":"p","workitem_type_id":"t"}):
+            for action,args,reply in [
+                ("list",{},[prop]),("retrieve",target,prop),
+                ("create",dict(display_name="Text",property_type="TEXT",default_value="A, B",is_required=False),prop),
+                ("update",{**target,"display_name":"Two"},prop),("delete",target,{})
+            ]:
+                with self.subTest(action=action,scope=scope):
+                    self.check(name,action,{**scope,**args},reply)
+        for scope in ({},{"project_id":"p"}):
+            for action,args,reply in [
+                ("list_options",{},[option]),("retrieve_option",dict(option_id="o"),option),
+                ("create_option",dict(name="Two",color="red"),option),
+                ("update_option",dict(option_id="o",is_default=False),option),("delete_option",dict(option_id="o"),{})
+            ]:
+                self.check(name,action,{**scope,**field,**args},reply)
+            self.check(name,"manage_type_properties",{**scope,"workitem_type_id":"t","attach_ids":"a,b","detach_ids":"c"},{"properties":["a","b"]})
+        self.check(name,"get_value",item,[value])
+        for args in [dict(value=False),dict(value=0),dict(value=["a","b"]),dict(description_html="<p>Memo</p>")]:
+            self.check(name,"set_value",{**item,**args},value)
+        self.check(name,"delete_value",item,{})
+        def lookup(url):
+            if url.path.endswith("/properties/"):
+                return ["k"]
+            return [prop] if "/projects/" not in url.path else []
+        self.check(name,"list",dict(project_id="p",workitem_type_id="t"),lookup)
+
+    def test_attachments(self):
+        name = "workitem_attachment"
+        target = dict(project_id="p",workitem_id="i")
+        base = f"http://127.0.0.1:{self.server.server_port}"
+        row = dict(id="a",asset="asset",attributes=dict(type="text/plain",name="a.txt",size=4))
+        def response(url):
+            method = self.server.calls[-1][0]
+            if url.path.endswith("/attachments/"):
+                if method=="POST":
+                    return {"attachment":row,"asset_id":"a","upload_data":{"url":base+"/store","fields":{"key":"files/a"}}}
+                return [row]
+            if url.path.endswith("/attachments/a/") and method=="GET":
+                return 302,{},{"Location":base+"/blob"}
+            if url.path in ("/blob","/file.txt"):
+                return b"data"
+            return {}
+        for action in ("list","read","download_url","delete"):
+            args = target if action=="list" else {**target,"attachment_id":"a"}
+            self.check(name,action,args,response)
+        with patch.dict(os.environ,dict(http_proxy=base,HTTP_PROXY=base,NO_PROXY="127.0.0.1",no_proxy="127.0.0.1")):
+            self.check(name,"upload_from_url",{**target,"url":"http://files.example.test/file.txt"},response)
+        self.assertIsNone(next(call for call in self.server.calls if call[1]=="/store")[-1])
+        self.assertEqual(next(call for call in self.server.calls if call[1]=="/store")[3][-1],("file","file.txt",b"data"))
+        self.server.calls.clear()
+        result=subprocess.run([BINARY,"workitem-attachment","upload-from-url","--project-id","p","--workitem-id","i","--url",base+"/file.txt"],capture_output=True)
+        self.assertNotEqual(result.returncode,0)
+        self.assertEqual(self.server.calls,[])
 
     def test_pages(self):
         page = {"page_id":"pg"}
@@ -551,7 +633,7 @@ def write_checklist(checked):
         f"**{len(checked)} of {total} actions passed ({100 * len(checked) / total:.1f}%). {remaining} to go.**", "",
         "A checked box means the Rust command passed a local test against Plane MCP. "
         "The test checks the API calls and the result. An empty box means the action still needs a passing test.", "",
-        "This list covers the development branch. [See releases](https://github.com/nguyenhuy158/planecli/releases) for the version you can install. "
+        "[See releases](https://github.com/nguyenhuy158/planecli/releases) for the version you can install. "
         "[Run the tests](test.md) to update this list.", "",
     ]
     for group, actions in sorted(source.items(), key=lambda entry: (all((entry[0], action) in checked for action in entry[1]), entry[0])):
