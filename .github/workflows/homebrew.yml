@@ -1,0 +1,26 @@
+name: Homebrew install
+on:
+  pull_request:
+    paths:
+      - Formula/planecli.rb
+      - .github/workflows/homebrew.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install and test the formula
+        run: |
+          git branch -f formula-under-test HEAD
+          git symbolic-ref HEAD refs/heads/formula-under-test
+          brew tap nguyenhuy158/planecli "$GITHUB_WORKSPACE"
+          brew install nguyenhuy158/planecli/planecli
+          brew test nguyenhuy158/planecli/planecli
+          planecli --version
