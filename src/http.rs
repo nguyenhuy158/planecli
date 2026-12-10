@@ -32,6 +32,23 @@ fn append(url: &mut Url, parts: &[&str]) -> Result<()> {
     Ok(())
 }
 
+pub fn views_url(config: &crate::config::Config, project: Option<&str>) -> Result<Url> {
+    const CLOUD_API: &str = "api.plane.so";
+    const CLOUD_APP: &str = "app.plane.so";
+    const WORKSPACE_VIEWS: &str = "workspace-views";
+    const VIEWS: &str = "views";
+    let mut url = PlaneHttp::base_url(&config.base_url)?;
+    if url.host_str() == Some(CLOUD_API) {
+        url.set_host(Some(CLOUD_APP))?;
+    }
+    append(&mut url, &[&config.workspace])?;
+    match project {
+        Some(id) => append(&mut url, &[PROJECTS, id, VIEWS])?,
+        None => append(&mut url, &[WORKSPACE_VIEWS])?,
+    }
+    Ok(url)
+}
+
 impl PlaneHttp {
     pub fn base_url(base: &str) -> Result<Url> {
         let workspace = Url::parse(base)?;

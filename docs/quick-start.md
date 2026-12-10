@@ -31,3 +31,5 @@ The environment variables `PLANE_WORKSPACE_SLUG`, `PLANE_BASE_URL`, and `PLANE_A
 ## Debug a failed command
 
 Run `planecli config log-path` to find the error log next to your config. After a command fails, run `tail "$(planecli config log-path)"` in your terminal. Each line has the time, command name, CLI version, and HTTP status when available. Arguments, tokens, and response bodies stay out of the log.
+
+Saved views use the Plane v2 API. If `planecli view list` gives a 404, check the workspace and project. Some self-hosted servers have views in the web app but do not offer this API. Run `planecli view list --web-url` and open the link in your browser. Add `--project-id PROJECT_ID` for project views.

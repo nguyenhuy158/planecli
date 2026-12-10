@@ -112,7 +112,14 @@ fn run(matches: &clap::ArgMatches) -> Result<()> {
             name,
             action,
             fields,
+            web_url,
         } = request;
+        if web_url {
+            let config = config::Config::load()?;
+            let url = http::views_url(&config, fields.get(resource::PROJECT).map(String::as_str))?;
+            println!("{url}");
+            return Ok(());
+        }
         let result = if name == resource::REFERENCE {
             resource::reference(&fields)?
         } else if name == resource::WORKSPACE && action == resource::RETRIEVE {

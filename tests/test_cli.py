@@ -116,12 +116,21 @@ class CliTests(unittest.TestCase):
             self.assertEqual(run("path").stdout.strip(), str(path))
             self.assertNotEqual(run("view").returncode, 0)
 
+    def test_view_link(self):
+        for flags, suffix in [([], "demo/workspace-views/"), (["--project-id", "p"], "demo/projects/p/views/")]:
+            result = self.cli("view", "list", "--web-url", *flags)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.strip(), f"http://127.0.0.1:{self.server.server_port}/{suffix}")
+        self.assertEqual(self.server.calls, [])
+
     def test_error_log(self):
         path = Path(self.cli("config", "log-path").stdout.strip())
         self.assertEqual(path, Path(self.config_home.name, "planecli", "planecli.log"))
         self.server.code = 404
         for _ in range(2):
-            self.assertNotEqual(self.cli("view", "list", "--project-id", "private-project").returncode, 0)
+            result = self.cli("view", "list", "--project-id", "private-project")
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("--web-url", result.stderr)
         entries = [json.loads(line) for line in path.read_text().splitlines()]
         self.assertEqual(len(entries), 2)
         for entry in entries:
